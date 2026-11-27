@@ -1,0 +1,54 @@
+# MBF eksamensøving
+
+Øvingsapp til eksamen i Militær brovakt og fartøyskontroll (NAV2301). Appen har:
+
+- Prøveeksamener i 2024/2025-format og i «tenk selv»-format, med poeng og retting
+- Scenariooppgaver, flervalg, plasseringsoppgaver, sant/usant og tekstoppgaver med fasit
+- Fremgang som lagres på enheten
+
+Appen er bare statiske filer (HTML, JavaScript og bilder), så den trenger ingen server eller installasjon.
+
+## Viktig før du publiserer
+
+Øvingsarket er merket «Ugradert – kan deles eksternt med godkjenning fra informasjonseier. Skal ikke publiseres åpent.»
+
+En nettside på GitHub Pages er **åpen for alle som har adressen**, også når repoet er privat (unntaket er GitHub Enterprise Cloud). Siden er satt opp så søkemotorer ikke skal indeksere den (`robots.txt` og `noindex`), men den er likevel tilgjengelig for alle med lenken. Avklar med faglærer før du publiserer, eller bruk alternativet uten publisering nederst.
+
+## Publiser med GitHub Pages
+
+1. Logg inn på github.com og velg **New repository**.
+   - Navn, f.eks. `mbf-eksamensovelse`.
+   - Gratiskontoer kan bare bruke Pages fra **offentlige** repoer. Med GitHub Pro kan repoet være privat (studenter får Pro gratis via GitHub Education), men selve siden blir fortsatt åpen.
+2. Velg **uploading an existing file** (eller **Add file → Upload files**).
+3. Dra inn **alt innholdet** i denne mappen (ikke selve mappen): `index.html`, `questions.js`, `questions2.js`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `README.md` og mappene `img` og `icons`. Trykk **Commit changes**.
+4. Gå til **Settings → Pages**. Under **Build and deployment** velger du **Source: Deploy from a branch**, **Branch: main** og mappen **/ (root)**. Trykk **Save**.
+5. Etter et par minutter vises adressen øverst på samme side, f.eks. `https://brukernavn.github.io/mbf-eksamensovelse/`.
+
+## Installer på mobilen
+
+- **iPhone (Safari):** Åpne adressen → trykk **Del** → **Legg til på Hjem-skjerm**.
+- **Android (Chrome):** Åpne adressen → menyen (⋮) → **Installer app** / **Legg til på startskjermen**.
+
+Etter første besøk virker appen også uten nett.
+
+## Endre eller legge til spørsmål
+
+Alle spørsmål ligger i `questions.js` (øvingsarket) og `questions2.js` (eksamensoppgaver, scenarier og prøveeksamener). Du kan redigere dem direkte på GitHub: åpne filen → blyanten → **Commit changes**. Siden oppdateres etter et minutt.
+
+Eksempler på formatet:
+
+```js
+// Flervalg: tema, spørsmål, alternativer, indeks til riktig svar, forklaring
+mc('ankring', 'Hvor lang er en sjakkel?', ['27,5 m', '15 m', '30 m', '18,3 m'], 0, '15 favner à 1,83 m.');
+
+// Tekstoppgave: tema, spørsmål, fasit, nøkkelord ("a|b" = alternativer)
+tx('fort', 'Hva er en rottesperre?', 'En skive på trossen som hindrer rotter i å komme om bord.', ['rotte', 'trosse|om bord']);
+```
+
+Temaene står øverst i `questions.js` (`krefter`, `rorprop`, `grunt`, `pivot`, `vts`, `ankring`, `fort`, `sjovei`, `iala`, `tidevann`, `smcp`, `sar`, `los`, `vaer`).
+
+Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks. `mbf-v1` → `mbf-v2`), så installerte apper henter de nye filene.
+
+## Bruk uten å publisere
+
+Vil du ikke publisere, kan du laste ned repoet (eller denne mappen) og åpne `index.html` i nettleseren. Da virker alt bortsett fra installasjon som app.

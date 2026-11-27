@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d4f8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MBF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>MBF eksamensøving</title>
+<style>
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #eef2f7; --text: #16202c; --muted: #5b6878; --border: #d8dee7;
+  --accent: #1d4f8c; --accent-ink: #ffffff; --accent-soft: #e3ecf8;
+  --ok: #1f7a4a; --ok-soft: #e1f3e8; --bad: #b3261e; --bad-soft: #fbe7e5; --mid: #9a6a00; --mid-soft: #fbf0d6;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141b; --surface: #161e28; --surface-2: #1d2733; --text: #e6ebf1; --muted: #9aa7b6; --border: #2b3746;
+    --accent: #7fb0ec; --accent-ink: #0b1420; --accent-soft: #1c2c41;
+    --ok: #5fcf8e; --ok-soft: #15301f; --bad: #f28b82; --bad-soft: #3a1b19; --mid: #e6b84f; --mid-soft: #33290f; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141b; --surface: #161e28; --surface-2: #1d2733; --text: #e6ebf1; --muted: #9aa7b6; --border: #2b3746;
+  --accent: #7fb0ec; --accent-ink: #0b1420; --accent-soft: #1c2c41;
+  --ok: #5fcf8e; --ok-soft: #15301f; --bad: #f28b82; --bad-soft: #3a1b19; --mid: #e6b84f; --mid-soft: #33290f; --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 64px; }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 20px; flex-wrap: wrap; }
+header.top h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+header.top .sub { color: var(--muted); font-size: 13px; }
+.brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.brand svg { flex: none; color: var(--accent); }
+#timer { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: auto; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 14px; }
+h2 { font-size: 15px; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--surface-2); border-radius: 10px; padding: 12px; }
+.stat b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat span { color: var(--muted); font-size: 13px; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg button { font: inherit; font-size: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.topics { display: grid; gap: 8px; }
+.topic { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; cursor: pointer; background: var(--surface); text-align: left; font: inherit; color: inherit; width: 100%; }
+.topic[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.topic .box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border); display: grid; place-items: center; }
+.topic[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.topic .name { font-weight: 600; font-size: 15px; }
+.topic .meta { color: var(--muted); font-size: 12.5px; }
+.topic .bar { width: 90px; }
+.bar { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+.topic .pct { font-size: 12px; color: var(--muted); text-align: right; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.linkbtns { display: flex; gap: 12px; }
+.linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; padding: 0; }
+.btn { font: inherit; font-weight: 600; border: 1px solid transparent; border-radius: 10px; padding: 11px 18px; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.big { width: 100%; padding: 14px; font-size: 17px; }
+.exams { display: grid; gap: 10px; }
+.exam { display: grid; gap: 4px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; cursor: pointer; }
+.exam:hover { border-color: var(--accent); }
+.exam b { font-size: 16px; }
+.exam span { color: var(--muted); font-size: 14px; }
+.exam .meta { font-size: 12.5px; color: var(--accent); font-weight: 600; }
+.field { margin-top: 18px; }
+.field > label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.hint { color: var(--muted); font-size: 13px; }
+.progress { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.progress .bar { flex: 1; height: 8px; }
+.progress .bar > i { background: var(--accent); }
+.progress span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tag { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+.tag.sup { background: var(--mid-soft); color: var(--mid); }
+.tag.ex { background: var(--accent-soft); color: var(--accent); }
+.tag.pts { background: var(--accent); color: var(--accent-ink); }
+.secname { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.q { font-size: 18px; font-weight: 600; line-height: 1.45; margin: 0 0 16px; }
+figure { margin: 0 0 16px; }
+figure img { display: block; max-width: 100%; max-height: 440px; margin: 0 auto; border-radius: 8px; background: #fff; cursor: zoom-in; }
+.intro { background: var(--surface-2); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; white-space: pre-line; font-size: 15px; }
+.intro b { display: block; margin-bottom: 4px; }
+.partlbl { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.opts { display: grid; gap: 10px; }
+.opt { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { width: 26px; height: 26px; border-radius: 7px; background: var(--surface-2); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { background: var(--accent); color: var(--accent-ink); }
+.opt:disabled { cursor: default; }
+.opt.correct { border-color: var(--ok); background: var(--ok-soft); }
+.opt.correct .k { background: var(--ok); color: var(--surface); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { background: var(--bad); color: var(--surface); }
+.opt.missed { border-style: dashed; border-color: var(--ok); }
+.mrows { display: grid; gap: 10px; }
+.mrow { display: grid; grid-template-columns: 1fr minmax(150px, 46%); gap: 10px; align-items: center; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.mrow select { width: 100%; font: inherit; font-size: 15px; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.mrow.ok { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.bad { border-color: var(--bad); background: var(--bad-soft); }
+.mrow .fix { grid-column: 1 / -1; font-size: 13.5px; color: var(--ok); font-weight: 600; }
+.tfrow { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.tfrow .btns { display: flex; gap: 6px; }
+.tfrow button { font: inherit; font-size: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.tfrow button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tfrow.ok { border-color: var(--ok); background: var(--ok-soft); }
+.tfrow.bad { border-color: var(--bad); background: var(--bad-soft); }
+.tfrow .fix { grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); }
+.feedback { margin-top: 16px; border-radius: 10px; padding: 14px 16px; }
+.feedback.ok { background: var(--ok-soft); }
+.feedback.bad { background: var(--bad-soft); }
+.feedback.mid { background: var(--mid-soft); }
+.feedback.neutral { background: var(--surface-2); }
+.feedback.key { background: var(--accent-soft); }
+.feedback strong { display: block; margin-bottom: 4px; }
+.feedback.ok strong { color: var(--ok); } .feedback.bad strong { color: var(--bad); } .feedback.mid strong { color: var(--mid); } .feedback.key strong { color: var(--accent); }
+.answer { white-space: pre-line; }
+textarea { width: 100%; min-height: 150px; font: inherit; color: var(--text); background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; resize: vertical; }
+textarea:focus, .opt:focus-visible, .btn:focus-visible, .topic:focus-visible, .seg button:focus-visible, input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.kw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.kw span { font-size: 13px; padding: 3px 10px; border-radius: 99px; }
+.kw .hit { background: var(--ok-soft); color: var(--ok); }
+.kw .miss { background: var(--surface-2); color: var(--muted); text-decoration: line-through; }
+.yours { white-space: pre-wrap; background: var(--surface-2); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 15px; }
+.grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.grade button, .pgrade button { font: inherit; font-weight: 600; font-size: 14px; border-radius: 10px; padding: 12px 6px; cursor: pointer; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); }
+.grade .g0 { border-color: var(--bad); color: var(--bad); } .grade .g1 { border-color: var(--mid); color: var(--mid); } .grade .g2 { border-color: var(--ok); color: var(--ok); }
+.grade .sugg.g0 { background: var(--bad-soft); } .grade .sugg.g1 { background: var(--mid-soft); } .grade .sugg.g2 { background: var(--ok-soft); }
+.pgrade { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.pgrade button { padding: 8px 12px; min-width: 44px; }
+.pgrade button.sugg { border-color: var(--accent); }
+.pgrade button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.kbd { font-size: 12px; color: var(--muted); }
+.score { text-align: center; padding: 10px 0 4px; }
+.score b { font-size: 52px; line-height: 1; display: block; font-variant-numeric: tabular-nums; }
+.review { display: grid; gap: 10px; margin-top: 8px; }
+details { border: 1px solid var(--border); border-radius: 10px; padding: 0 14px; background: var(--surface); }
+details[open] { padding-bottom: 12px; }
+summary { cursor: pointer; padding: 12px 0; font-weight: 600; list-style: none; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+summary::-webkit-details-marker { display: none; }
+summary .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 8px; background: var(--border); }
+.dot.d2 { background: var(--ok); } .dot.d1 { background: var(--mid); } .dot.d0 { background: var(--bad); }
+details .answer { font-size: 15px; }
+details .ex { color: var(--muted); font-size: 14px; margin-top: 6px; }
+details ol, details ul { margin: 4px 0 0; padding-left: 22px; font-size: 15px; }
+details li.c { color: var(--ok); font-weight: 600; }
+.sub-q { font-weight: 600; margin-top: 12px; }
+.search { width: 100%; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); }
+.empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: grid; place-items: center; z-index: 10; padding: 16px; cursor: zoom-out; }
+.lightbox img { max-width: 100%; max-height: 100%; background: #fff; border-radius: 6px; }
+.note { font-size: 13px; color: var(--muted); margin-top: 18px; line-height: 1.5; }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.dots button { width: 34px; height: 30px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+.dots button.done { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.dots button.cur { outline: 2px solid var(--accent); }
+.dots .sep { width: 100%; font-size: 12px; color: var(--muted); margin-top: 4px; }
+table.sum { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+table.sum td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
+table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gitem { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.gitem + .gitem { margin-top: 10px; }
+.gitem .gq { font-weight: 600; font-size: 15px; }
+.gitem .gp { float: right; font-weight: 700; font-variant-numeric: tabular-nums; margin-left: 10px; }
+.gitem .gp.full { color: var(--ok); } .gitem .gp.zero { color: var(--bad); } .gitem .gp.part { color: var(--mid); } .gitem .gp.todo { color: var(--accent); }
+@media (max-width: 520px) {
+  .q { font-size: 16.5px; }
+  .topic .bar { width: 56px; }
+  .stat b { font-size: 20px; }
+  .kbd { display: none; }
+  .mrow, .tfrow { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" id="home" title="Til start">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M5 12H3a9 9 0 0 0 18 0h-2"/><path d="M9 10h6"/></svg>
+      <div><h1>MBF eksamensøving</h1><div class="sub">Militær brovakt og fartøyskontroll</div></div>
+    </div>
+    <span id="timer"></span>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script src="questions.js"></script>
+<script src="questions2.js"></script>
+<script>
+// Bildene ligger i mappen img/
+const IMG = Object.fromEntries(["anker", "ex_bru", "ex_dreie", "ex_grunt", "ex_iala", "ex_kardinal", "ex_lanterne", "ex_maane", "ex_oodano", "ex_propell", "ex_trosser", "frihet", "kjerstad", "ooda", "pivot", "sjakkel", "squat", "trosser", "utstyr"].map(k => [k, 'img/' + k + '.jpg']));
+
+/* ───────── Hjelpere ───────── */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = s => { let h = 5381; for (const ch of s) h = ((h << 5) + h + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[–—]/g, '-').replace(/\s+/g, ' ');
+const fmt = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
+const OBJ = ['mc', 'match', 'tf', 'multi'];
+const TYPE = { mc: 'Flervalg', tx: 'Tekstoppgave', match: 'Plasser riktig', tf: 'Sant/usant', multi: 'Flere riktige', case: 'Scenario – tenk selv' };
+const defPts = q => q.pts || (q.type === 'tx' ? 2 : q.type === 'case' ? q.parts.reduce((a, p) => a + defPts(p), 0) : 1);
+
+Q.forEach(q => { q.id = q.type + hash(q.t + '|' + q.q); });
+Q.filter(q => q.type === 'case').forEach(c => c.parts.forEach((p, i) => { p.id = c.id + '#' + i; p.t = c.t; p.caseRef = c; p.pi = i; }));
+const isCorrect = (q, i) => Array.isArray(q.c) ? q.c.includes(i) : q.c === i;
+
+/* ───────── Lagring (kun i denne nettleseren) ───────── */
+const KEY = 'mbf-ovelse-v1';
+let store = { p: {}, s: null, exam: null };
+try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const P = id => store.p[id];
+function record(q, score) {
+  const r = store.p[q.id] || { n: 0, s: 0 };
+  r.n++; r.s += score; r.last = score; r.t = Date.now();
+  store.p[q.id] = r; persist();
+}
+const fracToScore = f => f >= .999 ? 2 : f >= .5 ? 1 : 0;
+const settings = Object.assign({ type: 'mix', topics: Object.keys(TOPICS), pool: 'all', count: 20 }, store.s || {});
+settings.topics = settings.topics.filter(t => TOPICS[t]);
+['sar', 'los', 'vaer'].forEach(t => { if (!(store.s && store.s.seen2) && !settings.topics.includes(t)) settings.topics.push(t); });
+settings.seen2 = true;
+const saveSettings = () => { store.s = settings; persist(); };
+
+/* ───────── Nøkkelordsjekk ───────── */
+function checkKeywords(text, kw) {
+  const t = ' ' + norm(text) + ' ';
+  const tokens = new Set(t.split(/[^\p{L}\p{N}/]+/u).filter(Boolean));
+  return (kw || []).map(group => {
+    const alts = group.split('|');
+    const label = alts[0].replace(/^=/, '');
+    const hit = alts.some(a => a.startsWith('=') ? tokens.has(norm(a.slice(1))) : t.includes(norm(a)));
+    return { label, hit };
+  });
+}
+
+/* ───────── Poeng for objektive oppgaver (0–1) ───────── */
+function objFrac(q, v) {
+  if (v === undefined || v === null) return 0;
+  if (q.type === 'mc') return isCorrect(q, v) ? 1 : 0;
+  if (q.type === 'match') return q.items.filter((it, i) => v[i] === it.a).length / q.items.length;
+  if (q.type === 'tf') return q.rows.filter((r, i) => v[i] === r.v).length / q.rows.length;
+  if (q.type === 'multi') {
+    const hits = v.filter(i => q.c.includes(i)).length, wrong = v.filter(i => !q.c.includes(i)).length;
+    return Math.max(0, (hits - wrong) / q.c.length);
+  }
+  return 0;
+}
+const answered = (q, v) => v !== undefined && v !== null && (q.type === 'tx' ? String(v).trim() !== '' :
+  Array.isArray(v) ? (q.type === 'multi' ? v.length > 0 : v.some(x => x !== null && x !== undefined && x !== '')) : true);
+
+/* ───────── Felles UI-byggeklosser ───────── */
+const figure = key => key && IMG[key] ? `<figure><img src="${IMG[key]}" alt="Figur" data-zoom></figure>` : '';
+const tagsHtml = (q, extra = '') => `<div class="tags"><span class="tag">${esc(TOPICS[q.t].name)}</span><span class="tag">${TYPE[q.type]}</span>${q.src ? `<span class="tag ex">${esc(q.src)}</span>` : ''}${q.sup ? '<span class="tag sup" title="Svaret er ikke fra øvingsarket – sjekk mot PP">Tillegg – sjekk mot PP</span>' : ''}${extra}</div>`;
+
+/* Monterer svarfeltet for én oppgave. mode: 'p' (øving) eller 'e' (eksamen). Returnerer en kontroller. */
+function mountItem(el, q, mode, init, onChange) {
+  let v = init !== undefined ? JSON.parse(JSON.stringify(init)) : (q.type === 'match' ? q.items.map(() => '') : q.type === 'tf' ? q.rows.map(() => null) : q.type === 'multi' ? [] : q.type === 'tx' ? '' : null);
+  const changed = () => onChange && onChange(v);
+  const ctl = { get: () => v, locked: false };
+
+  if (q.type === 'mc' || q.type === 'multi') {
+    const order = q.ns ? q.o.map((_, i) => i) : (q._order = q._order || shuffle(q.o.map((_, i) => i)));
+    el.innerHTML = `${q.type === 'multi' ? '<p class="hint" style="margin:-6px 0 10px">Velg alle riktige. Feil valg trekker fra.</p>' : ''}<div class="opts">${order.map((oi, n) => `<button class="opt" data-i="${oi}"><span class="k">${q.type === 'multi' ? '' : 'ABCDEFGHIJ'[n]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>`;
+    const paint = () => $$('.opt', el).forEach(b => { const i = +b.dataset.i; b.classList.toggle('sel', q.type === 'mc' ? v === i : v.includes(i)); if (q.type === 'multi') b.querySelector('.k').textContent = v.includes(i) ? '✓' : ''; });
+    $$('.opt', el).forEach(b => b.onclick = () => {
+      if (ctl.locked) return;
+      const i = +b.dataset.i;
+      if (q.type === 'mc') { v = i; paint(); changed(); if (mode === 'p') ctl.onPick && ctl.onPick(); }
+      else { v = v.includes(i) ? v.filter(x => x !== i) : [...v, i]; paint(); changed(); }
+    });
+    paint();
+    ctl.order = order;
+    ctl.pick = n => { const b = $$('.opt', el)[n]; if (b) b.click(); };
+    ctl.reveal = () => {
+      ctl.locked = true;
+      $$('.opt', el).forEach(b => {
+        const i = +b.dataset.i; b.disabled = true; b.classList.remove('sel');
+        const right = q.type === 'mc' ? isCorrect(q, i) : q.c.includes(i);
+        const picked = q.type === 'mc' ? v === i : v.includes(i);
+        if (right && picked) b.classList.add('correct');
+        else if (right) b.classList.add(q.type === 'mc' ? 'correct' : 'missed');
+        else if (picked) b.classList.add('wrong');
+      });
+    };
+  }
+
+  if (q.type === 'match') {
+    q._choices = q._choices || shuffle(q.choices);
+    el.innerHTML = `<div class="mrows">${q.items.map((it, i) => `<div class="mrow" data-i="${i}"><span>${esc(it.l)}</span>
+      <select data-i="${i}"><option value="">Velg …</option>${q._choices.map(c => `<option value="${esc(c)}"${v[i] === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`).join('')}</div>`;
+    $$('select', el).forEach(s => s.onchange = () => { v[+s.dataset.i] = s.value; changed(); });
+    ctl.reveal = () => {
+      ctl.locked = true;
+      $$('.mrow', el).forEach(r => {
+        const i = +r.dataset.i, ok = v[i] === q.items[i].a;
+        r.classList.add(ok ? 'ok' : 'bad'); $('select', r).disabled = true;
+        if (!ok) r.insertAdjacentHTML('beforeend', `<span class="fix">Riktig: ${esc(q.items[i].a)}</span>`);
+      });
+    };
+  }
+
+  if (q.type === 'tf') {
+    el.innerHTML = `<div class="mrows">${q.rows.map((r, i) => `<div class="tfrow" data-i="${i}"><span>${esc(r.s)}</span>
+      <span class="btns"><button data-v="1" aria-pressed="${v[i] === true}">Sant</button><button data-v="0" aria-pressed="${v[i] === false}">Usant</button></span></div>`).join('')}</div>`;
+    $$('.tfrow', el).forEach(r => $$('button', r).forEach(b => b.onclick = () => {
+      if (ctl.locked) return;
+      const i = +r.dataset.i; v[i] = b.dataset.v === '1';
+      $$('button', r).forEach(x => x.setAttribute('aria-pressed', x === b)); changed();
+    }));
+    ctl.reveal = () => {
+      ctl.locked = true;
+      $$('.tfrow', el).forEach(r => {
+        const i = +r.dataset.i, row = q.rows[i], ok = v[i] === row.v;
+        r.classList.add(ok ? 'ok' : 'bad'); $$('button', r).forEach(b => b.disabled = true);
+        r.insertAdjacentHTML('beforeend', `<span class="fix"><b>${row.v ? 'Sant' : 'Usant'}</b>${row.e ? ' – ' + esc(row.e) : ''}</span>`);
+      });
+    };
+  }
+
+  if (q.type === 'tx') {
+    el.innerHTML = `<textarea placeholder="${mode === 'e' ? 'Skriv svaret ditt her …' : 'Skriv svaret ditt her (eller la feltet stå tomt og bare tenk gjennom svaret) …'}"></textarea>`;
+    const ta = $('textarea', el); ta.value = v;
+    ta.oninput = () => { v = ta.value; changed(); };
+    ctl.focus = () => { if (window.matchMedia('(pointer:fine)').matches) ta.focus(); };
+  }
+  return ctl;
+}
+
+/* Fasit/feedback for en objektiv oppgave etter sjekk */
+function objFeedback(q, frac) {
+  const cls = frac >= .999 ? 'ok' : frac >= .5 ? 'mid' : 'bad';
+  const title = frac >= .999 ? 'Riktig!' : q.type === 'mc' ? 'Feil – riktig svar: ' + esc((Array.isArray(q.c) ? q.c : [q.c]).map(c => q.o[c]).join(' / ')) : `${Math.round(frac * 100)} % riktig`;
+  return `<div class="feedback ${cls}"><strong>${title}</strong>${q.ex ? `<div>${esc(q.ex)}</div>` : ''}</div>${figure(q.ansImg)}`;
+}
+
+/* Fasit for tekstoppgave + nøkkelordsjekk */
+function txFeedback(q, text) {
+  const kws = checkKeywords(text, q.kw);
+  const hits = kws.filter(k => k.hit).length;
+  const ratio = kws.length ? hits / kws.length : 0;
+  const html = `
+    <div class="yours">${esc(text || '(Du skrev ikke noe svar)')}</div>
+    ${text && kws.length ? `<div class="feedback neutral"><strong>Nøkkelpunkter i svaret ditt: ${hits} av ${kws.length}</strong>
+      <div class="kw">${kws.map(k => `<span class="${k.hit ? 'hit' : 'miss'}">${esc(k.label)}</span>`).join('')}</div>
+      <div class="hint" style="margin-top:6px">Automatisk ordsjekk – bare en pekepinn. Sammenlign selv med fasiten.</div></div>` : ''}
+    <div class="feedback key"><strong>Fasit</strong><div class="answer">${esc(q.a)}</div></div>${figure(q.ansImg)}`;
+  return { html, ratio, has: !!text };
+}
+
+/* ───────── Tilstand ───────── */
+let session = null, timerInt = null;
+const app = $('#app');
+document.getElementById('home').onclick = () => {
+  if (session && session.mode === 'practice' && !confirm('Avslutte økten og gå til start?')) return;
+  session = null; renderHome();
+};
+function setTimer(on) {
+  clearInterval(timerInt); $('#timer').textContent = '';
+  if (!on) return;
+  const tick = () => { if (!store.exam) return; const m = Math.floor((Date.now() - store.exam.start) / 60000); $('#timer').textContent = `Tid ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+  tick(); timerInt = setInterval(tick, 20000);
+}
+
+function poolFor(opts) {
+  return Q.filter(q => opts.topics.includes(q.t))
+    .filter(q => opts.type === 'mix' || (opts.type === 'obj' ? OBJ.includes(q.type) : q.type === opts.type))
+    .filter(q => {
+      const r = P(q.id);
+      if (opts.pool === 'weak') return r && r.last < 2;
+      if (opts.pool === 'unseen') return !r;
+      if (opts.pool === 'notmastered') return !r || r.last < 2;
+      if (opts.pool === 'exam') return q.src && /Eksamen/.test(q.src);
+      return true;
+    });
+}
+
+/* ───────── Startside ───────── */
+function renderHome() {
+  window.scrollTo(0, 0); setTimer(false);
+  const total = Q.length;
+  const seen = Q.filter(q => P(q.id)).length;
+  const mastered = Q.filter(q => P(q.id) && P(q.id).last === 2).length;
+  const avail = poolFor(settings).length;
+  const n = t => Q.filter(q => t.includes(q.type)).length;
+  const seg = (name, items) => `<div class="seg" data-name="${name}">${items.map(([v, l]) =>
+    `<button type="button" data-v="${v}" aria-pressed="${String(settings[name]) === String(v)}">${l}</button>`).join('')}</div>`;
+  const ex = store.exam;
+  const examInfo = e => { const its = flatExam(e); return `${its.length} oppgaver · ${fmt(its.reduce((a, it) => a + defPts(it.q), 0))} poeng`; };
+
+  app.innerHTML = `
+    <section class="card">
+      <h2>Fremgang</h2>
+      <div class="stats">
+        <div class="stat"><b>${total}</b><span>oppgaver (${n(OBJ)} korte, ${n(['tx'])} tekst, ${n(['case'])} scenarier)</span></div>
+        <div class="stat"><b>${seen}</b><span>har du øvd på</span></div>
+        <div class="stat"><b>${mastered}</b><span>kan du (siste forsøk riktig)</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Prøveeksamen</h2>
+      ${ex ? `<div class="feedback key" style="margin:0 0 12px"><strong>Påbegynt: ${esc(EXAMS.find(e => e.id === ex.id).name)}</strong>
+        <div class="row"><span class="hint">${ex.phase === 'grade' ? 'Levert – retting gjenstår.' : 'Ikke levert ennå.'}</span>
+        <span class="linkbtns"><button class="linkbtn" id="resumeEx">Fortsett</button><button class="linkbtn" id="dropEx">Forkast</button></span></div></div>` : ''}
+      <div class="exams">${EXAMS.map(e => `<button class="exam" data-e="${e.id}"><b>${esc(e.name)}</b><span>${esc(e.desc)}</span><span class="meta">${examInfo(e)}</span></button>`).join('')}</div>
+      <p class="hint" style="margin:10px 0 0">Du får ikke fasit underveis – som på ekte eksamen. Etter levering retter du tekstsvarene selv mot fasiten og får poeng og omtrentlig karakter.</p>
+    </section>
+
+    <section class="card">
+      <h2>Øving</h2>
+      <div class="field" style="margin-top:0"><label>Oppgavetype</label>
+        ${seg('type', [['mix', 'Blandet'], ['obj', 'Korte (flervalg, plassering, sant/usant)'], ['tx', 'Tekstoppgaver'], ['case', 'Scenario – tenk selv']])}</div>
+      <div class="field"><label>Utvalg</label>
+        ${seg('pool', [['all', 'Alle'], ['exam', 'Fra tidligere eksamener'], ['notmastered', 'Ikke mestret'], ['weak', 'Feil sist'], ['unseen', 'Ikke sett']])}</div>
+      <div class="field"><label>Antall</label>
+        ${seg('count', [[10, '10'], [20, '20'], [40, '40'], [0, 'Alle']])}</div>
+      <div class="field">
+        <div class="row" style="margin-bottom:8px"><label style="margin:0">Tema</label>
+          <div class="linkbtns"><button class="linkbtn" id="allT">Velg alle</button><button class="linkbtn" id="noneT">Fjern alle</button></div></div>
+        <div class="topics">${Object.entries(TOPICS).map(([k, t]) => {
+          const qs = Q.filter(q => q.t === k);
+          const m = qs.filter(q => P(q.id) && P(q.id).last === 2).length;
+          const on = settings.topics.includes(k);
+          return `<button type="button" class="topic" data-t="${k}" aria-pressed="${on}">
+            <span class="box">${on ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>' : ''}</span>
+            <span><span class="name">${esc(t.name)}</span><br><span class="meta">${esc(t.w)} · ${qs.length} oppg.</span></span>
+            <span><span class="bar"><i style="width:${Math.round(100 * m / qs.length)}%"></i></span><div class="pct">${m}/${qs.length}</div></span>
+          </button>`;
+        }).join('')}</div>
+      </div>
+      <div class="field"><button class="btn big" id="start" ${avail ? '' : 'disabled'}>${avail ? `Start øving · ${settings.count ? Math.min(settings.count, avail) : avail} oppgaver` : 'Ingen oppgaver i dette utvalget'}</button></div>
+    </section>
+
+    <section class="card">
+      <div class="row"><div><h2 style="margin:0 0 4px">Les alt</h2><div class="hint">Alle oppgaver med fasit, med søk.</div></div><button class="btn ghost" id="browse">Åpne</button></div>
+    </section>
+
+    <p class="note"><span class="tag sup">Tillegg – sjekk mot PP</span> betyr at svaret ikke står i øvingsarket eller eksamenene, men er lagt til (bl.a. IALA, tidevann og noen regelverksdetaljer). Sjekk dem mot pensum.
+      Fremgangen lagres bare i denne nettleseren. <button class="linkbtn" id="reset">Nullstill fremgang</button></p>`;
+
+  $$('.seg', app).forEach(s => s.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    settings[s.dataset.name] = s.dataset.name === 'count' ? Number(b.dataset.v) : b.dataset.v; saveSettings(); renderHome();
+  }));
+  $$('.topic', app).forEach(b => b.onclick = () => {
+    const k = b.dataset.t;
+    settings.topics = settings.topics.includes(k) ? settings.topics.filter(x => x !== k) : [...settings.topics, k];
+    saveSettings(); renderHome();
+  });
+  $('#allT').onclick = () => { settings.topics = Object.keys(TOPICS); saveSettings(); renderHome(); };
+  $('#noneT').onclick = () => { settings.topics = []; saveSettings(); renderHome(); };
+  $('#start').onclick = () => startSession(poolFor(settings));
+  $('#browse').onclick = renderBrowse;
+  $('#reset').onclick = () => { if (confirm('Slette all lagret fremgang?')) { store.p = {}; persist(); renderHome(); } };
+  $$('.exam', app).forEach(b => b.onclick = () => {
+    if (store.exam && !confirm('Du har en påbegynt prøveeksamen. Starte på nytt og forkaste den?')) return;
+    startExam(b.dataset.e);
+  });
+  if (ex) {
+    $('#resumeEx').onclick = () => ex.phase === 'grade' ? renderGrading() : renderExamItem();
+    $('#dropEx').onclick = () => { if (confirm('Forkaste den påbegynte eksamenen?')) { store.exam = null; persist(); renderHome(); } };
+  }
+}
+
+/* ───────── Øving ───────── */
+function startSession(pool, keepAll) {
+  let qs = shuffle(pool);
+  if (!keepAll && settings.count) qs = qs.slice(0, settings.count);
+  if (!qs.length) return;
+  session = { mode: 'practice', qs, i: 0, results: [] };
+  renderQuestion();
+}
+
+function practiceHead(q) {
+  const s = session;
+  return `<div class="progress"><div class="bar"><i style="width:${Math.round(100 * s.i / s.qs.length)}%"></i></div><span>${s.i + 1} / ${s.qs.length}</span></div>${tagsHtml(q)}`;
+}
+
+function renderQuestion() {
+  window.scrollTo(0, 0);
+  const s = session, q = s.qs[s.i];
+  s.state = {};
+  if (q.type === 'case') { s.part = 0; s.partFracs = []; return renderCasePart(); }
+  app.innerHTML = `<section class="card">${practiceHead(q)}<p class="q">${esc(q.q)}</p>${figure(q.img)}<div id="inp"></div><div id="fb"></div><div class="actions" id="acts"></div></section>`;
+  runPracticeItem(q, frac => {
+    record(q, fracToScore(frac)); s.results.push({ q, score: fracToScore(frac) });
+    showNext(s.i + 1 < s.qs.length ? 'Neste' : 'Se resultat', next);
+  });
+}
+
+/* Kjører én oppgave (eller del av scenario) i øvingsmodus. done(frac) kalles når den er vurdert. */
+function runPracticeItem(q, done) {
+  const s = session;
+  const inp = $('#inp'), fb = $('#fb'), acts = $('#acts');
+  const ctl = mountItem(inp, q, 'p');
+  s.state.ctl = ctl; s.state.q = q; s.state.phase = 'answer';
+  const quit = `<button class="linkbtn" id="quit">Avslutt økt</button>`;
+  if (q.type === 'mc') {
+    acts.innerHTML = `${quit}<span class="kbd">Tast 1–4 / A–D for å svare</span>`;
+    ctl.onPick = () => { ctl.reveal(); const f = objFrac(q, ctl.get()); fb.innerHTML = objFeedback(q, f); s.state.phase = 'done'; done(f); };
+  } else if (q.type === 'tx') {
+    acts.innerHTML = `${quit}<span id="rw" style="display:flex;gap:10px;align-items:center"><span class="kbd">Ctrl+Enter</span><button class="btn" id="reveal">Vis fasit</button></span>`;
+    ctl.focus();
+    s.state.reveal = () => {
+      if (s.state.phase !== 'answer') return;
+      s.state.phase = 'grade';
+      const text = ctl.get().trim();
+      const r = txFeedback(q, text);
+      const sugg = r.has ? (r.ratio >= .75 ? 2 : r.ratio >= .35 ? 1 : 0) : -1;
+      inp.innerHTML = '';
+      fb.innerHTML = `${r.html}<p class="hint" style="margin:16px 0 0">Hvor godt kunne du dette?</p>
+        <div class="grade"><button class="g0 ${sugg === 0 ? 'sugg' : ''}" data-g="0">Kunne ikke <span class="kbd">(1)</span></button>
+        <button class="g1 ${sugg === 1 ? 'sugg' : ''}" data-g="1">Delvis <span class="kbd">(2)</span></button>
+        <button class="g2 ${sugg === 2 ? 'sugg' : ''}" data-g="2">Kunne det <span class="kbd">(3)</span></button></div>`;
+      $('#rw') && $('#rw').remove();
+      s.state.grade = g => { if (s.state.phase !== 'grade') return; s.state.phase = 'done'; $$('.grade button', fb).forEach(b => b.disabled = true); done(g / 2); };
+      $$('.grade button', fb).forEach(b => b.onclick = () => s.state.grade(+b.dataset.g));
+      document.activeElement && document.activeElement.blur();
+    };
+    $('#reveal').onclick = s.state.reveal;
+  } else {
+    acts.innerHTML = `${quit}<button class="btn" id="check">Sjekk svar</button>`;
+    s.state.check = () => {
+      if (s.state.phase !== 'answer') return;
+      s.state.phase = 'done'; ctl.reveal();
+      const f = objFrac(q, ctl.get());
+      fb.innerHTML = objFeedback(q, f);
+      done(f);
+    };
+    $('#check').onclick = s.state.check;
+  }
+  $('#quit').onclick = () => renderResults();
+}
+
+function showNext(label, fn) {
+  const acts = $('#acts');
+  acts.innerHTML = `<button class="linkbtn" id="quit">Avslutt økt</button><span style="display:flex;gap:10px;align-items:center"><span class="kbd">Enter</span><button class="btn" id="next">${label}</button></span>`;
+  $('#quit').onclick = () => renderResults();
+  session.state.next = fn;
+  $('#next').onclick = fn;
+  $('#next').focus({ preventScroll: true });
+}
+
+function renderCasePart() {
+  window.scrollTo(0, 0);
+  const s = session, c = s.qs[s.i], k = s.part, p = c.parts[k];
+  s.state = {};
+  const prev = c.parts.slice(0, k).map((pp, i) => `<details><summary><span class="dot d${fracToScore(s.partFracs[i])}"></span><span>Del ${i + 1}: ${esc(pp.q)}</span></summary>${partAnswerHtml(pp)}</details>`).join('');
+  app.innerHTML = `<section class="card">${practiceHead(c)}
+    <p class="q" style="margin-bottom:10px">${esc(c.q)}</p>
+    <div class="intro"><b>Situasjon</b>${esc(c.intro)}</div>${figure(c.img)}
+    ${prev ? `<div class="review" style="margin-bottom:16px">${prev}</div>` : ''}
+    <div class="partlbl">Del ${k + 1} av ${c.parts.length} · ${fmt(defPts(p))} p</div>
+    <p class="q">${esc(p.q)}</p>${figure(p.img)}<div id="inp"></div><div id="fb"></div><div class="actions" id="acts"></div></section>`;
+  runPracticeItem(p, frac => {
+    s.partFracs.push(frac);
+    if (k + 1 < c.parts.length) showNext('Neste del', () => { s.part++; renderCasePart(); });
+    else {
+      const tot = c.parts.reduce((a, pp, i) => a + defPts(pp) * s.partFracs[i], 0) / defPts(c);
+      record(c, fracToScore(tot)); s.results.push({ q: c, score: fracToScore(tot) });
+      showNext(s.i + 1 < s.qs.length ? 'Neste oppgave' : 'Se resultat', next);
+    }
+  });
+}
+
+function next() {
+  session.i++;
+  if (session.i >= session.qs.length) renderResults(); else renderQuestion();
+}
+
+function renderResults() {
+  window.scrollTo(0, 0);
+  const res = session ? session.results : [];
+  if (!res.length) { session = null; renderHome(); return; }
+  const pct = Math.round(100 * res.reduce((a, r) => a + r.score, 0) / (2 * res.length));
+  const missed = res.filter(r => r.score < 2);
+  const msg = pct >= 90 ? 'Sterkt! Du er godt forberedt.' : pct >= 70 ? 'Bra – øv litt mer på det du bommet på.' : pct >= 50 ? 'På god vei. Repeter feilene under.' : 'Fortsett å øve – ta feilene på nytt.';
+  app.innerHTML = `
+    <section class="card">
+      <div class="score"><b>${pct} %</b><div class="hint">${res.length - missed.length} av ${res.length} helt riktig · ${msg}</div></div>
+      <div class="actions" style="justify-content:center">
+        ${missed.length ? `<button class="btn" id="again">Øv på de ${missed.length} du ikke kunne</button>` : ''}<button class="btn ghost" id="new">Til start</button>
+      </div>
+    </section>
+    ${missed.length ? `<section class="card"><h2>Gå gjennom</h2><div class="review">${missed.map(r => itemHtml(r.q, r.score)).join('')}</div></section>` : ''}`;
+  session = null;
+  if (missed.length) $('#again').onclick = () => startSession(missed.map(r => r.q), true);
+  $('#new').onclick = renderHome;
+}
+
+/* ───────── Fasit-visning (les alt / gjennomgang) ───────── */
+function partAnswerHtml(q) {
+  if (q.type === 'mc' || q.type === 'multi') return `<ol type="a">${q.o.map((o, i) => { const c = q.type === 'mc' ? isCorrect(q, i) : q.c.includes(i); return `<li class="${c ? 'c' : ''}">${esc(o)}${c ? ' ✓' : ''}</li>`; }).join('')}</ol>${q.ex ? `<div class="ex">${esc(q.ex)}</div>` : ''}${figure(q.ansImg)}`;
+  if (q.type === 'match') return `<ul>${q.items.map(it => `<li>${esc(it.l)} → <b>${esc(it.a)}</b></li>`).join('')}</ul>${q.ex ? `<div class="ex">${esc(q.ex)}</div>` : ''}${figure(q.ansImg)}`;
+  if (q.type === 'tf') return `<ul>${q.rows.map(r => `<li>${esc(r.s)} → <b>${r.v ? 'Sant' : 'Usant'}</b>${r.e ? ` <span class="ex">(${esc(r.e)})</span>` : ''}</li>`).join('')}</ul>${q.ex ? `<div class="ex">${esc(q.ex)}</div>` : ''}`;
+  return `<div class="answer">${esc(q.a)}</div>${figure(q.ansImg)}`;
+}
+function itemHtml(q, score) {
+  const d = score === undefined ? (P(q.id) ? P(q.id).last : '') : score;
+  const badges = `${q.type !== 'tx' ? ` <span class="tag">${TYPE[q.type]}</span>` : ''}${q.src ? ` <span class="tag ex">${esc(q.src)}</span>` : ''}${q.sup ? ' <span class="tag sup">Tillegg</span>' : ''}`;
+  const body = q.type === 'case'
+    ? `<div class="intro">${esc(q.intro)}</div>${figure(q.img)}${q.parts.map((p, i) => `<div class="sub-q">Del ${i + 1}: ${esc(p.q)}</div>${figure(p.img)}${partAnswerHtml(p)}`).join('')}`
+    : `${figure(q.img)}${partAnswerHtml(q)}`;
+  return `<details><summary><span class="dot ${d === '' ? '' : 'd' + d}"></span><span>${esc(q.q)}${badges}</span></summary>${body}</details>`;
+}
+
+function renderBrowse() {
+  window.scrollTo(0, 0);
+  let topic = 'all', term = '';
+  app.innerHTML = `
+    <section class="card">
+      <div class="row" style="margin-bottom:12px"><h2 style="margin:0">Les alt</h2><button class="btn ghost" id="back">Til start</button></div>
+      <input class="search" id="search" type="search" placeholder="Søk i oppgaver og svar …">
+      <div class="seg" id="tsel" style="margin-top:12px"><button data-v="all" aria-pressed="true">Alle</button>
+        ${Object.entries(TOPICS).map(([k, t]) => `<button data-v="${k}" aria-pressed="false">${esc(t.name)}</button>`).join('')}</div>
+      <p class="hint" style="margin:12px 0 0">Prikken viser siste forsøk: <span style="color:var(--ok)">●</span> riktig · <span style="color:var(--mid)">●</span> delvis · <span style="color:var(--bad)">●</span> feil.</p>
+    </section>
+    <section class="card"><div class="review" id="list"></div></section>`;
+  const text = q => [q.q, q.a, q.intro, q.ex, ...(q.o || []), ...(q.items || []).map(i => i.l + ' ' + i.a), ...(q.rows || []).map(r => r.s), ...(q.parts || []).map(p => p.q + ' ' + (p.a || ''))].filter(Boolean).join(' ');
+  const draw = () => {
+    const t = norm(term);
+    const qs = Q.filter(q => (topic === 'all' || q.t === topic) && (!t || norm(text(q)).includes(t)));
+    const order = ['case', 'tx', 'match', 'tf', 'multi', 'mc'];
+    qs.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+    $('#list').innerHTML = qs.length ? qs.map(q => itemHtml(q)).join('') : '<div class="empty">Ingen treff.</div>';
+  };
+  $('#search').oninput = e => { term = e.target.value; draw(); };
+  $('#tsel').onclick = e => { const b = e.target.closest('button'); if (!b) return; topic = b.dataset.v; $$('#tsel button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
+  $('#back').onclick = renderHome;
+  draw();
+}
+
+/* ───────── Prøveeksamen ───────── */
+function flatExam(e) {
+  const out = [];
+  e.sections.forEach((sec, si) => sec.items.forEach(q => {
+    if (q.type === 'case') q.parts.forEach(p => out.push({ q: p, si, c: q }));
+    else out.push({ q, si });
+  }));
+  return out;
+}
+const curExam = () => EXAMS.find(e => e.id === store.exam.id);
+
+function startExam(id) {
+  store.exam = { id, ans: {}, g: {}, i: 0, start: Date.now(), phase: 'answer' };
+  persist();
+  session = { mode: 'exam' };
+  renderExamItem();
+}
+
+function renderExamItem() {
+  window.scrollTo(0, 0); setTimer(true);
+  session = { mode: 'exam' };
+  const ex = store.exam, e = curExam(), items = flatExam(e), k = ex.i, it = items[k], q = it.q;
+  const sec = e.sections[it.si];
+  const nInSec = items.filter(x => x.si === it.si).indexOf(it) + 1;
+  const dots = items.map((x, j) => `${j === 0 || items[j - 1].si !== x.si ? `<span class="sep">Seksjon ${x.si + 1}</span>` : ''}<button data-j="${j}" class="${answered(x.q, ex.ans[x.q.id]) ? 'done' : ''} ${j === k ? 'cur' : ''}">${j + 1}</button>`).join('');
+  app.innerHTML = `
+    <section class="card">
+      <div class="progress"><div class="bar"><i style="width:${Math.round(100 * k / items.length)}%"></i></div><span>Oppgave ${k + 1} / ${items.length}</span></div>
+      <div class="secname">${esc(sec.name)}</div>
+      ${tagsHtml(q, `<span class="tag pts">${fmt(defPts(q))} poeng</span>`)}
+      ${it.c ? `<p class="q" style="margin-bottom:10px">${esc(it.c.q)}</p><div class="intro"><b>Situasjon</b>${esc(it.c.intro)}</div>${figure(it.c.img)}<div class="partlbl">Del ${q.pi + 1} av ${it.c.parts.length}</div>` : `<div class="partlbl">Oppgave ${nInSec}</div>`}
+      <p class="q">${esc(q.q)}</p>${figure(q.img)}
+      <div id="inp"></div>
+      <div class="actions">
+        <button class="btn ghost" id="prev" ${k === 0 ? 'disabled' : ''}>Forrige</button>
+        ${k + 1 < items.length ? '<button class="btn" id="nxt">Neste</button>' : '<button class="btn" id="hand">Lever eksamen</button>'}
+      </div>
+    </section>
+    <section class="card">
+      <div class="row"><h2 style="margin:0">Oversikt</h2><span class="linkbtns"><button class="linkbtn" id="handIn">Lever nå</button><button class="linkbtn" id="toHome">Pause (til start)</button></span></div>
+      <div class="dots">${dots}</div>
+      <p class="hint" style="margin:10px 0 0">Svarene lagres automatisk i nettleseren, så du kan ta pause og fortsette senere.</p>
+    </section>`;
+  const ctl = mountItem($('#inp'), q, 'e', ex.ans[q.id], v => { ex.ans[q.id] = v; persist(); const d = $(`.dots button[data-j="${k}"]`); d && d.classList.toggle('done', answered(q, v)); });
+  session.ctl = ctl;
+  const go = j => { ex.i = j; persist(); renderExamItem(); };
+  $('#prev').onclick = () => k > 0 && go(k - 1);
+  if ($('#nxt')) $('#nxt').onclick = () => go(k + 1);
+  const hand = () => {
+    const un = items.filter(x => !answered(x.q, ex.ans[x.q.id])).length;
+    if (!confirm(un ? `Du har ${un} ubesvarte oppgaver. Levere likevel?` : 'Levere eksamen?')) return;
+    ex.phase = 'grade';
+    items.forEach(x => { if (x.q.type !== 'tx') { const f = objFrac(x.q, ex.ans[x.q.id]); record(x.c ? x.q : x.q, fracToScore(f)); } });
+    persist(); renderGrading();
+  };
+  if ($('#hand')) $('#hand').onclick = hand;
+  $('#handIn').onclick = hand;
+  $('#toHome').onclick = () => { session = null; renderHome(); };
+  $$('.dots button').forEach(b => b.onclick = () => go(+b.dataset.j));
+}
+
+function gradeOf(R) {
+  return R >= 90 ? 'A' : R >= 80 ? 'B' : R >= 60 ? 'C' : R >= 50 ? 'D' : R >= 40 ? 'E' : 'F';
+}
+
+function renderGrading() {
+  window.scrollTo(0, 0); setTimer(false);
+  session = { mode: 'grade' };
+  const ex = store.exam, e = curExam(), items = flatExam(e);
+  const ptsOf = it => {
+    const q = it.q, max = defPts(q), v = ex.ans[q.id];
+    if (q.type === 'tx') return ex.g[q.id] === undefined ? null : ex.g[q.id];
+    return Math.round(max * objFrac(q, v) * 2) / 2;
+  };
+  const draw = () => {
+    const max = items.reduce((a, it) => a + defPts(it.q), 0);
+    const got = items.reduce((a, it) => a + (ptsOf(it) || 0), 0);
+    const todo = items.filter(it => ptsOf(it) === null).length;
+    const pct = Math.round(100 * got / max);
+    const secRows = e.sections.map((s, si) => {
+      const its = items.filter(it => it.si === si);
+      return `<tr><td>${esc(s.name)}</td><td>${fmt(its.reduce((a, it) => a + (ptsOf(it) || 0), 0))} / ${fmt(its.reduce((a, it) => a + defPts(it.q), 0))}</td></tr>`;
+    }).join('');
+    $('#sum').innerHTML = `
+      <div class="score"><b>${fmt(got)} / ${fmt(max)}</b><div class="hint">${pct} % ${todo ? `· ${todo} tekstsvar gjenstår å rette` : `· omtrentlig karakter <b>${gradeOf(pct)}</b>`}</div></div>
+      <table class="sum">${secRows}</table>
+      <p class="hint" style="margin:10px 0 0">Karakteren er et grovt anslag med vanlig prosentskala (A ≥ 90, B ≥ 80, C ≥ 60, D ≥ 50, E ≥ 40) – ikke sensors skala.</p>
+      <div class="actions" style="justify-content:center"><button class="btn ghost" id="done">Ferdig – til start</button></div>`;
+    $('#done').onclick = () => { if (todo && !confirm('Du har ikke rettet alle tekstsvarene. Avslutte likevel?')) return; store.exam = null; persist(); renderHome(); };
+  };
+
+  let lastSec = -1;
+  const list = items.map((it, j) => {
+    const q = it.q, max = defPts(q), v = ex.ans[q.id];
+    let head = '';
+    if (it.si !== lastSec) { lastSec = it.si; head = `<h2 style="margin:18px 0 8px">${esc(e.sections[it.si].name)}</h2>`; }
+    const ctx = it.c ? `<div class="hint" style="margin-bottom:4px">${esc(it.c.q)} – del ${q.pi + 1}</div>` : '';
+    let body;
+    if (q.type === 'tx') {
+      const r = txFeedback(q, (v || '').trim());
+      const step = max <= 2.5 ? .5 : 1;
+      const sugg = r.has ? Math.round(r.ratio * max / step) * step : 0;
+      const opts = []; for (let x = 0; x <= max + 1e-9; x += step) opts.push(Math.round(x * 10) / 10);
+      body = `${r.html}<div class="pgrade"><span class="hint">Gi deg selv poeng:</span>${opts.map(x => `<button data-j="${j}" data-p="${x}" class="${x === sugg ? 'sugg' : ''}" aria-pressed="${ex.g[q.id] === x}">${fmt(x)}</button>`).join('')}</div>`;
+    } else {
+      body = `<div id="g${j}"></div>${q.ex ? `<div class="hint" style="margin-top:8px">${esc(q.ex)}</div>` : ''}${figure(q.ansImg)}`;
+    }
+    const p = ptsOf(it);
+    const cls = p === null ? 'todo' : p >= max ? 'full' : p <= 0 ? 'zero' : 'part';
+    return `${head}<div class="gitem"><span class="gp ${cls}" id="gp${j}">${p === null ? '? ' : fmt(p)} / ${fmt(max)}</span>${ctx}<div class="gq">${j + 1}. ${esc(q.q)}</div>${figure(q.img)}${body}</div>`;
+  }).join('');
+
+  app.innerHTML = `<section class="card"><h2>Resultat – ${esc(e.name)}</h2><div id="sum"></div></section>
+    <section class="card"><h2>Retting</h2><p class="hint" style="margin-top:-6px">Korte oppgaver er rettet automatisk. Sammenlign tekstsvarene med fasiten og gi deg selv poeng – markert knapp er et forslag ut fra nøkkelordene.</p>${list}</section>`;
+
+  items.forEach((it, j) => {
+    if (it.q.type === 'tx') return;
+    const holder = $('#g' + j);
+    const ctl = mountItem(holder, it.q, 'e', ex.ans[it.q.id] !== undefined ? ex.ans[it.q.id] : undefined);
+    ctl.reveal();
+  });
+  $$('.pgrade button').forEach(b => b.onclick = () => {
+    const it = items[+b.dataset.j], q = it.q, x = +b.dataset.p, max = defPts(q);
+    ex.g[q.id] = x; persist();
+    record(q, fracToScore(x / max));
+    $$(`.pgrade button[data-j="${b.dataset.j}"]`).forEach(o => o.setAttribute('aria-pressed', o === b));
+    const gp = $('#gp' + b.dataset.j);
+    gp.textContent = `${fmt(x)} / ${fmt(max)}`;
+    gp.className = 'gp ' + (x >= max ? 'full' : x <= 0 ? 'zero' : 'part');
+    draw();
+  });
+  draw();
+}
+
+/* ───────── Tastatur og bildezoom ───────── */
+document.addEventListener('keydown', e => {
+  if (!session || session.mode !== 'practice' || !session.state) return;
+  const st = session.state, q = st.q;
+  if (!q) return;
+  const inText = e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT';
+  if (st.phase === 'done' && (e.key === 'Enter' || e.key === 'ArrowRight') && !inText) { e.preventDefault(); st.next && st.next(); return; }
+  if (q.type === 'mc' && st.phase === 'answer' && !inText) {
+    const map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
+    const n = map[e.key.toLowerCase()];
+    if (n !== undefined) { e.preventDefault(); st.ctl.pick(n); }
+  } else if (q.type === 'tx') {
+    if (st.phase === 'answer' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); st.reveal(); }
+    else if (st.phase === 'grade' && !inText && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); st.grade(+e.key - 1); }
+  }
+});
+document.addEventListener('click', e => {
+  const img = e.target.closest('img[data-zoom]');
+  if (!img) return;
+  const lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.innerHTML = `<img src="${img.src}" alt="Figur forstørret">`;
+  lb.onclick = () => lb.remove();
+  document.body.appendChild(lb);
+});
+
+if (store.exam && store.exam.phase === 'answer') renderExamItem(); else renderHome();
+
+// Gjør appen installerbar og tilgjengelig uten nett (kun når den kjøres fra en nettside, f.eks. GitHub Pages)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
