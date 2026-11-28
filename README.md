@@ -20,7 +20,8 @@ En nettside på GitHub Pages er **åpen for alle som har adressen**, også når 
    - Navn, f.eks. `mbf-eksamensovelse`.
    - Gratiskontoer kan bare bruke Pages fra **offentlige** repoer. Med GitHub Pro kan repoet være privat (studenter får Pro gratis via GitHub Education), men selve siden blir fortsatt åpen.
 2. Velg **uploading an existing file** (eller **Add file → Upload files**).
-3. Dra inn **alt innholdet** i denne mappen (ikke selve mappen): `index.html`, `questions.js`, `questions2.js`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `README.md` og mappene `img` og `icons`. Trykk **Commit changes**.
+3. Dra inn **alle filene** (marker alt med Ctrl+A): `index.html`, `questions.js`, `questions2.js`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `README.md`, de tre ikonene (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) og alle bildene (`.jpg`). Trykk **Commit changes**.
+   - Alle filene skal ligge direkte i repoet, uten undermapper. `index.html` skal stå i fillisten på forsiden av repoet.
 4. Gå til **Settings → Pages**. Under **Build and deployment** velger du **Source: Deploy from a branch**, **Branch: main** og mappen **/ (root)**. Trykk **Save**.
 5. Etter et par minutter vises adressen øverst på samme side, f.eks. `https://brukernavn.github.io/mbf-eksamensovelse/`.
 
@@ -47,8 +48,8 @@ tx('fort', 'Hva er en rottesperre?', 'En skive på trossen som hindrer rotter i 
 
 Temaene står øverst i `questions.js` (`krefter`, `rorprop`, `grunt`, `pivot`, `vts`, `ankring`, `fort`, `sjovei`, `iala`, `tidevann`, `smcp`, `sar`, `los`, `vaer`).
 
-Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks. `mbf-v1` → `mbf-v2`), så installerte apper henter de nye filene.
+Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks. `mbf-v2` → `mbf-v3`), så installerte apper henter de nye filene.
 
 ## Bruk uten å publisere
 
-Vil du ikke publisere, kan du laste ned repoet (eller denne mappen) og åpne `index.html` i nettleseren. Da virker alt bortsett fra installasjon som app.
+Vil du ikke publisere, kan du laste ned repoet og åpne `index.html` i nettleseren. Alle filene må ligge i samme mappe. Da virker alt bortsett fra installasjon som app.

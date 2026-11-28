@@ -189,7 +189,7 @@ const e4_3 = tx('fort', 'En trosse har et hvitt parti der den går gjennom gatte
   'Smerting (trossen er «kledd»/beskyttet). Det gjøres for å hindre gnag og slitasje der trossen ligger an mot gatt, rekke eller kaikant – ellers slites trossen og kan ryke.\n(På eksamen er dette en bildeoppgave – hvis bildet viser noe annet, f.eks. en spleis, må svaret tilpasses.)',
   ['smerting|smerte|kledd|kle', 'gnag|slitasje|slites', 'gatt|kant|rekke'], { pts: 2, src: E, sup: true });
 
-const e4_4 = tx('fort', 'På bildet er flere trosser lagt på samme pullert, og den siste er ført opp gjennom øyet på de andre. Hvilket uttrykk brukes, og hvorfor bør dette alltid gjøres ved fortøyning?',
+const e4_4 = tx('fort', 'Flere trosser ligger på samme pullert. Den siste trossen er ført opp gjennom øyet på de andre før den er lagt over pullerten. Hvilket uttrykk brukes om dette, og hvorfor bør det alltid gjøres ved fortøyning?',
   '«Å sy» trossene (dippe øyet). Den nye trossen føres opp gjennom øyet på trossen(e) som allerede ligger på pullerten. Da kan hver trosse tas av (eller slakkes) uavhengig av de andre, uten at man må løfte av andres trosser – viktig når flere fartøy bruker samme pullert og ved utgang i en fart/nødsituasjon.',
   ['sy|syr|dippe', 'gjennom|øye|løkke', 'uavhengig|ta av|tas av|løsne', 'flere fartøy|samme pullert|andre'], { pts: 2, src: E });
 

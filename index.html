@@ -9,8 +9,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MBF">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>MBF eksamensøving</title>
 <style>
 :root {
@@ -201,8 +201,8 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 <script src="questions.js"></script>
 <script src="questions2.js"></script>
 <script>
-// Bildene ligger i mappen img/
-const IMG = Object.fromEntries(["anker", "ex_bru", "ex_dreie", "ex_grunt", "ex_iala", "ex_kardinal", "ex_lanterne", "ex_maane", "ex_oodano", "ex_propell", "ex_trosser", "frihet", "kjerstad", "ooda", "pivot", "sjakkel", "squat", "trosser", "utstyr"].map(k => [k, 'img/' + k + '.jpg']));
+// Bildene ligger i samme mappe som index.html
+const IMG = Object.fromEntries(["anker", "ex_bru", "ex_dreie", "ex_grunt", "ex_iala", "ex_kardinal", "ex_lanterne", "ex_maane", "ex_oodano", "ex_propell", "ex_trosser", "frihet", "kjerstad", "ooda", "pivot", "sjakkel", "squat", "trosser", "utstyr"].map(k => [k, k + '.jpg']));
 
 /* ───────── Hjelpere ───────── */
 const $ = (s, el = document) => el.querySelector(s);
