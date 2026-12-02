@@ -1,9 +1,9 @@
 // Service worker: gjør at appen kan installeres og brukes uten nett.
 // Øk VERSJON når du har endret filer, så mobilen henter de nye.
 // Alle filene ligger i samme mappe som index.html (ingen undermapper).
-const VERSJON = 'mbf-v6';
+const VERSJON = 'mbf-v7';
 const FILER = [
-  './', 'index.html', 'questions.js', 'questions2.js', 'regler.js', 'manifest.webmanifest',
+  './', 'index.html', 'questions.js', 'questions2.js', 'regler.js', 'visa.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   ...['anker', 'ex_bru', 'ex_dreie', 'ex_grunt', 'ex_iala', 'ex_kardinal', 'ex_lanterne', 'ex_maane', 'ex_oodano',
     'ex_propell', 'ex_trosser', 'frihet', 'kjerstad', 'ooda', 'pivot', 'sjakkel', 'squat', 'trosser', 'utstyr']
@@ -35,6 +35,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
+  if (/\.mp3$/.test(url.pathname)) return; // sangen strømmes rett fra nettet (lagres ikke offline)
   const bilde = /\.(jpg|png)$/.test(url.pathname);
   if (bilde) {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => lagre(e.request, res))));

@@ -184,6 +184,10 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 .skjul-tekst .lrow .lt, .skjul-ref .lrow .ref { color: transparent; background: var(--surface-2); border-radius: 6px; user-select: none; }
 .skjul-tekst .lrow.vis .lt, .skjul-ref .lrow.vis .ref { color: inherit; background: none; }
 .skjul-ref .lrow.vis .ref { color: var(--accent); }
+.vers h3 { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
+.vlinje { padding: 6px 8px; margin: 0 -8px; border-radius: 8px; font-size: 17px; line-height: 1.5; cursor: pointer; }
+.vlinje.na { background: var(--accent-soft); }
+.vord.sunget { color: var(--accent); font-weight: 700; }
 @media (max-width: 520px) {
   .q { font-size: 16.5px; }
   .topic .bar { width: 56px; }
@@ -208,6 +212,7 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 <script src="questions.js"></script>
 <script src="questions2.js"></script>
 <script src="regler.js"></script>
+<script src="visa.js"></script>
 <script>
 // Bildene ligger i samme mappe som index.html
 const IMG = Object.fromEntries(["anker", "ex_bru", "ex_dreie", "ex_grunt", "ex_iala", "ex_kardinal", "ex_lanterne", "ex_maane", "ex_oodano", "ex_propell", "ex_trosser", "frihet", "kjerstad", "ooda", "pivot", "sjakkel", "squat", "trosser", "utstyr"].map(k => [k, k + '.jpg']));
@@ -404,7 +409,7 @@ function poolFor(opts) {
 /* ───────── Startside ───────── */
 function renderHome(behold) {
   if (behold !== true) window.scrollTo(0, 0);
-  setTimer(false);
+  setTimer(false); stoppVisa();
   const total = Q.length;
   const seen = Q.filter(q => P(q.id)).length;
   const mastered = Q.filter(q => P(q.id) && P(q.id).last === 2).length;
@@ -445,6 +450,7 @@ function renderHome(behold) {
           `<button type="button" data-nr="${r.nr}" aria-pressed="${valgtRegler.includes(r.nr)}">${r.nr}</button>`).join('')}</div></div>
       <div class="exams" style="margin-top:16px">
         <button class="exam" id="puggOversikt"><b>Regeloversikt</b><span>Alle reglene med nummer og bokstav. Skjul teksten eller bokstavene og test deg selv.</span></button>
+        <button class="exam" id="puggVisa"><b>${esc(VISA.tittel)}</b><span>Syng deg gjennom reglene på melodien «Blinke, blinke, lille stjerne». Ordene lyser opp i takt.</span><span class="meta">Syng med · ${fmt(VISA.varighet / 60)} min</span></button>
         <button class="exam" id="puggFinn"><b>Finn regelen</b><span>Hvilken regel og bokstav sier dette? Flervalg og plassering.</span><span class="meta">${puggUtvalg('finn').length} oppgaver</span></button>
         <button class="exam" id="puggKort"><b>Flashcards</b><span>Hva sier regel 13 (c)? Tenk gjennom svaret, vis fasit og vurder deg selv.</span><span class="meta">${puggUtvalg('kort').length} kort</span></button>
       </div>
@@ -496,6 +502,7 @@ function renderHome(behold) {
   $('#start').onclick = () => startSession(poolFor(settings));
   $('#browse').onclick = renderBrowse;
   $('#puggOversikt').onclick = renderRules;
+  $('#puggVisa').onclick = renderSong;
   $('#puggFinn').onclick = () => puggStart('finn');
   $('#puggKort').onclick = () => puggStart('kort');
   $('#puggRegler').onclick = e => {
@@ -685,8 +692,49 @@ function renderBrowse() {
 }
 
 /* ───────── Regeloversikt (pugg) ───────── */
+/* ───────── Sjøveisvisa: avspiller med tekst som lyser opp i takt ───────── */
+let visaLyd = null;
+function stoppVisa() { if (visaLyd) { visaLyd.pause(); visaLyd = null; } }
+
+function renderSong() {
+  window.scrollTo(0, 0); setTimer(false); session = null; stoppVisa();
+  app.innerHTML = `
+    <section class="card">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">${esc(VISA.tittel)}</h2><button class="btn ghost" id="back">Til start</button></div>
+      <p class="hint" style="margin:0 0 12px">Melodi: ${esc(VISA.melodi)}. Syng med – ordene lyser opp i takt med musikken. Trykk på en linje for å hoppe dit. «a en, a to …» betyr regel 6 (a)(i), (a)(ii) …</p>
+      <audio id="visaLyd" controls preload="metadata" src="${esc(VISA.fil)}" style="width:100%"></audio>
+    </section>
+    ${VISA.vers.map(v => `<section class="card vers"><h3>${esc(v.tittel)}</h3>
+      ${v.linjer.map(l => `<div class="vlinje" data-t="${l.t}">${l.ord.map(([o, t]) => `<span class="vord" data-t="${t}">${esc(o)}</span>`).join(' ')}</div>`).join('')}</section>`).join('')}`;
+  const lyd = $('#visaLyd');
+  visaLyd = lyd;
+  const linjer = $$('.vlinje');
+  const start = linjer.map(l => +l.dataset.t);
+  const ord = linjer.map(l => $$('.vord', l).map(o => [o, +o.dataset.t]));
+  let aktiv = -1;
+  const oppdater = () => {
+    const t = lyd.currentTime + 0.05;
+    let i = -1;
+    while (i + 1 < start.length && start[i + 1] <= t) i++;
+    if (i !== aktiv) {
+      if (aktiv >= 0) { linjer[aktiv].classList.remove('na'); ord[aktiv].forEach(([o]) => o.classList.remove('sunget')); }
+      aktiv = i;
+      if (i >= 0) {
+        linjer[i].classList.add('na');
+        if (!lyd.paused) linjer[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+    if (i >= 0) ord[i].forEach(([o, s]) => o.classList.toggle('sunget', s <= t));
+  };
+  const loop = () => { if (visaLyd !== lyd) return; oppdater(); if (!lyd.paused) requestAnimationFrame(loop); };
+  lyd.addEventListener('play', () => requestAnimationFrame(loop));
+  lyd.addEventListener('seeked', oppdater);
+  $$('.vlinje').forEach(l => l.onclick = () => { lyd.currentTime = Math.max(0, +l.dataset.t - 0.2); lyd.play(); });
+  $('#back').onclick = renderHome;
+}
+
 function renderRules() {
-  window.scrollTo(0, 0); setTimer(false); session = null;
+  window.scrollTo(0, 0); setTimer(false); session = null; stoppVisa();
   const kortRef = x => x.ref.replace(/^\d+\s*/, '') || '–';
   app.innerHTML = `
     <section class="card">

@@ -50,6 +50,10 @@ Temaene står øverst i `questions.js` (`krefter`, `rorprop`, `grunt`, `pivot`, 
 
 Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks. `mbf-v2` → `mbf-v3`), så installerte apper henter de nye filene.
 
+## Sjøveisvisa
+
+`sjoveisvisa.mp3` er en syng-med-versjon (uten vokal) av «Sjøveisvisa» på melodien «Blinke, blinke, lille stjerne». Teksten og tidskodene som får ordene til å lyse opp i appen, ligger i `visa.js`. Begge lages av `verktoy/lag_visa.py` – endre teksten der og kjør `python3 verktoy/lag_visa.py` (krever numpy og ffmpeg). Sangen strømmes fra nettet og lagres ikke for bruk uten nett.
+
 ## Bruk uten å publisere
 
 Vil du ikke publisere, kan du laste ned repoet og åpne `index.html` i nettleseren. Alle filene må ligge i samme mappe. Da virker alt bortsett fra installasjon som app.
