@@ -14,7 +14,6 @@ const TOPICS = {
   sjovei:   { name: 'Sjøveisreglene',                  w: 'Tema 5 · 11–13/110' },
   iala:     { name: 'IALA-merkesystem',                w: 'Tema 6 · 3–5/110' },
   tidevann: { name: 'Tidevann',                        w: 'Tema 7 · 2–4/110' },
-  smcp:     { name: 'SMCP',                            w: 'Går igjen i flere tema' },
   sar:      { name: 'Søk og redning (SAR)',            w: 'Eldre eksamener 2019–2023' },
   los:      { name: 'Los og farledsbevis',             w: 'Eldre eksamener 2022–2023' },
   vaer:     { name: 'Hardt vær og ytre påvirkninger',  w: 'Eldre eksamener 2020–2023' },
@@ -801,97 +800,6 @@ tx('sjovei', 'Du seiler om dagen i klart vær og møter plutselig tett tåke. Hv
 tx('sjovei', 'Sant eller usant: Regel 20 krever at fartøy viser lysene i regel 23–31 kun mellom solnedgang og soloppgang. Begrunn.',
   'Usant. Lanterner kreves også ved nedsatt sikt (fra soloppgang til solnedgang), og kan vises i andre situasjoner når det anses nødvendig.',
   ['usant', 'nedsatt sikt|tåke']);
-
-/* ───────────── SMCP ───────────── */
-
-tx('smcp', 'Hva står forkortelsen SMCP for?',
-  'Standard Marine Communication Phrases.',
-  ['standard', 'marine', 'communication', 'phrases']);
-tx('smcp', 'Hva er hensikten med SMCP?',
-  'SMCP ble laget for å forbedre sikkerheten til sjøs ved å fremme presis, klar og entydig kommunikasjon mellom mannskap, fartøy og landbaserte tjenester (f.eks. havnekontroll og redningstjenester).',
-  ['sikkerhet', 'presis|klar|entydig|standard', 'kommunikasjon|misforståelse', 'land|mannskap|fartøy']);
-tx('smcp', 'SMCP skal dekke tre hovedbehov for sikkerhetsrelatert kommunikasjon. Mellom hvem foregår kommunikasjonen?',
-  '• Skip – land (navigasjon, anløp, nødsituasjoner)\n• Skip – skip (unngå kollisjoner, samarbeid ved farer)\n• Om bord på skipet (daglige operasjoner og nødsituasjoner)',
-  ['land|shore', 'skip-skip|skip til skip|mellom skip|ship-to-ship|skip–skip', 'om bord|intern|on-board|ombord']);
-tx('smcp', 'List opp alle message markers i SMCP. Hvor i setningen skal markøren plasseres?',
-  'Åtte message markers:\n(i) Instruction\n(ii) Advice\n(iii) Warning\n(iv) Information\n(v) Question\n(vi) Answer\n(vii) Request\n(viii) Intention\n\nMarkøren skal alltid plasseres i starten av setningen.',
-  ['instruction', 'advice', 'warning', 'information', 'question', 'answer', 'request', 'intention', 'start|begynnelse|først|foran']);
-tx('smcp', 'Hvor brukes kommunikasjonen i del A2 av SMCP? Hvem kommuniserer under A2/1 og A2/3?',
-  'A2 omhandler kommunikasjon om bord (On-board communication phrases).\n• A2/1 – Standard wheel orders: navigatør og rormann\n• A2/3 – Pilot on the bridge: navigatør og los',
-  ['om bord|on-board|ombord', 'rormann|helmsman', '=los|pilot']);
-tx('smcp', 'Hva omhandler del B i SMCP, når brukes B1/1, og hvilke punkter er det under B1/1.1?',
-  'Del B: standard sikkerhetsrelaterte fraser om bord.\nB1/1 brukes ved vaktoverlevering.\nB1/1.1 har tre punkter: Position, Movements og Draft.',
-  ['vaktoverlevering|handing over|overlevering', 'position', 'movement', 'draft']);
-tx('smcp', 'Hva inneholder «Appendix to A1» eksempler på?',
-  'Eksempler på bl.a. MAYDAY- og PAN-meldinger.',
-  ['mayday', '=pan|pan-pan|pan-melding']);
-
-mc('smcp', 'Hva står SMCP for?',
-  ['Standard Marine Communication Phrases', 'Standard Maritime Control Procedures', 'Ship Message Communication Protocol', 'Safety Marine Communication Plan'], 0, '');
-mc('smcp', 'Hvor mange message markers finnes i SMCP?',
-  ['8', '4', '6', '10'], 0,
-  'Instruction, Advice, Warning, Information, Question, Answer, Request, Intention.');
-mc('smcp', 'Hvor i setningen skal en message marker plasseres?',
-  ['I starten av setningen', 'På slutten av setningen', 'Hvor som helst', 'Den skal ikke uttales, bare tenkes'], 0, '');
-mc('smcp', 'Hvilken av disse er IKKE en message marker i SMCP?',
-  ['Order', 'Advice', 'Intention', 'Request'], 0,
-  'De åtte er Instruction, Advice, Warning, Information, Question, Answer, Request og Intention.');
-mc('smcp', 'Hva står under A1/1.2.2.4?',
-  ['Received your MAYDAY', 'I will act as On-scene Co-ordinator', 'MAYDAY position is not correct', 'What is the condition of person(s)?'], 0,
-  'A1/1.2 Search and Rescue communication.');
-mc('smcp', 'Hva står under A1/1.2.3.1?',
-  ['I will act as On-scene Co-ordinator', 'Received your MAYDAY', 'MAYDAY position is not correct', 'Go to your lifeboat stations'], 0, '');
-mc('smcp', 'Hva står under A1/1.2.3.4?',
-  ['MAYDAY position is not correct', 'Received your MAYDAY', 'I will act as On-scene Co-ordinator', 'Anchoring is prohibited'], 0, '');
-mc('smcp', 'Hva står under A1/1.1.8.1?',
-  ['I am / MV … under attack by pirates', 'Fishing gear has fouled my propeller(s)', 'Embarkation is not possible', 'What is the condition of person(s)?'], 0,
-  'A1/1.1 Distress communication.');
-mc('smcp', 'Hva står under A1/1.1.11.13?',
-  ['What is the condition of person(s)?', 'I am under attack by pirates', 'Received your MAYDAY', 'Wait for the tug(s) in position …'], 0, '');
-mc('smcp', 'Hva står under A1/3.2.5.7.3?',
-  ['Fishing gear has fouled my propeller(s)', 'Difficult tow from … to … Wide berth requested', 'Gunnery / rocket firing exercises in area …', 'Ice / iceberg(s) in position …'], 0,
-  'A1/3.2 Navigational warnings.');
-mc('smcp', 'Hva står under A1/3.2.5.2.2?',
-  ['Difficult tow from … to … Wide berth requested', 'Fishing gear has fouled my propeller(s)', 'Your place in convoy is number …', 'Anchoring is prohibited'], 0, '');
-mc('smcp', 'Hva handler A1/3.2.5.6.1 om?',
-  ['Skyte-/rakett-/missil-/torpedoøvelser i et område – wide berth requested', 'Is og isfjell', 'Vanskelig slep', 'Piratangrep'], 0,
-  '«Gunnery / rocket firing / missile / torpedo / underwater ordnance exercises in area bounded by … Wide berth requested».');
-mc('smcp', 'Hva står under A1/4.2.23 (Pilotage)?',
-  ['Embarkation is not possible', 'Keep the sea on your port quarter / starboard quarter', 'Wait for the tug(s) in position …', 'Anchoring is prohibited'], 0, '');
-mc('smcp', 'Hva står under A1/4.2.17 (Pilotage)?',
-  ['Keep the sea on your port quarter / starboard quarter', 'Embarkation is not possible', 'Wait for the tug(s) in position …', 'Received your MAYDAY'], 0, '');
-mc('smcp', 'Hva står under A1/4.3.4.2?',
-  ['Wait for the tug(s) in position …', 'Embarkation is not possible', 'Your place in convoy is number …', 'Go to your lifeboat stations'], 0, '');
-mc('smcp', 'Hva står under A1/6.2.3.2.3?',
-  ['Anchoring is prohibited', 'Your place in convoy is number …', 'Ice / iceberg(s) in position …', 'MAYDAY position is not correct'], 0,
-  'A1/6.2 Phrases for providing VTS services.');
-mc('smcp', 'Hva står under A1/6.2.3.6.5?',
-  ['Your place in convoy is number …', 'Anchoring is prohibited', 'Ice / iceberg(s) in position …', 'Wait for the tug(s) in position …'], 0, '');
-mc('smcp', 'Hva står under A1/6.2.1.1.2?',
-  ['Ice / iceberg(s) in position … / area around …', 'Anchoring is prohibited', 'Difficult tow from …', 'Fishing gear has fouled my propeller(s)'], 0, '');
-mc('smcp', 'Hva omhandler B2/3?',
-  ['Fire protection and fire fighting', 'Evacuation and boat drill', 'Handing over the watch', 'Anchoring'], 0, '');
-mc('smcp', 'Hva står under B2/3.2.1.5.2?',
-  ['No, fire (in …) not under control (yet)', 'Cool down … with water and report', 'Go to your lifeboat stations', 'Fire is under control'], 0, '');
-mc('smcp', 'Hva står under B2/3.2.3.10?',
-  ['Cool down … with water and report', 'No, fire not under control (yet)', 'Go to your lifeboat stations', 'Received your MAYDAY'], 0, '');
-mc('smcp', 'Hva står under B4/1.2.4.2.6?',
-  ['Go to your lifeboat stations', 'Cool down … with water and report', 'Embarkation is not possible', 'Abandon vessel'], 0, '');
-mc('smcp', 'Hva omhandler B4/2?',
-  ['Evacuation and boat drill', 'Fire protection and fire fighting', 'Standard wheel orders', 'VTS Standard Phrases'], 0, '');
-mc('smcp', 'Når brukes kommunikasjonen under B1/1?',
-  ['Ved vaktoverlevering', 'Ved ankring', 'Ved brannøvelse', 'Ved kommunikasjon med VTS'], 0,
-  'B1/1.1 har tre punkter: Position, Movements og Draft.');
-mc('smcp', 'Hvilke tre punkter finnes under B1/1.1?',
-  ['Position, Movements, Draft', 'Course, Speed, Heading', 'Weather, Traffic, Pilot', 'Engine, Rudder, Anchor'], 0, '');
-mc('smcp', 'Hvem kommuniserer under A2/1 – Standard wheel orders?',
-  ['Navigatør og rormann', 'Navigatør og los', 'Skip og VTS', 'Bro og maskin'], 0, '');
-mc('smcp', 'Hvem kommuniserer under A2/3 – Pilot on the bridge?',
-  ['Navigatør og los', 'Navigatør og rormann', 'Skip og VTS', 'Skip og skip'], 0, '');
-mc('smcp', 'Hva inneholder «Appendix to A1» eksempler på?',
-  ['MAYDAY- og PAN-meldinger', 'Ror- og maskinordrer', 'Vaktoverlevering', 'Ankringsprosedyrer'], 0, '');
-mc('smcp', 'Hvilke tre kommunikasjonsbehov dekker SMCP?',
-  ['Skip–land, skip–skip og om bord', 'Skip–fly, skip–land og skip–satellitt', 'Kun nødkommunikasjon', 'Kun kommunikasjon med los'], 0, '');
 
 /* ───────────── IALA (ikke besvart i arket – se PP) ───────────── */
 

@@ -46,7 +46,7 @@ mc('ankring', 'Hvor lang er en sjakkel?', ['27,5 m', '15 m', '30 m', '18,3 m'], 
 tx('fort', 'Hva er en rottesperre?', 'En skive på trossen som hindrer rotter i å komme om bord.', ['rotte', 'trosse|om bord']);
 ```
 
-Temaene står øverst i `questions.js` (`krefter`, `rorprop`, `grunt`, `pivot`, `vts`, `ankring`, `fort`, `sjovei`, `iala`, `tidevann`, `smcp`, `sar`, `los`, `vaer`).
+Temaene står øverst i `questions.js` (`krefter`, `rorprop`, `grunt`, `pivot`, `vts`, `ankring`, `fort`, `sjovei`, `iala`, `tidevann`, `sar`, `los`, `vaer`).
 
 Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks. `mbf-v2` → `mbf-v3`), så installerte apper henter de nye filene.
 
