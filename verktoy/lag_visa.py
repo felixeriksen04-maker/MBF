@@ -1,7 +1,8 @@
 """Lager «Sjøveisvisa»: lydfil (sjoveisvisa.mp3) og tekst med tidskoder (visa.js) til appen.
 
-Melodien er «Blinke, blinke, lille stjerne» (samme som ABC-sangen, fransk folketone fra 1700-tallet).
-Lyden lages her med enkle syntetiske instrumenter – det er en syng-med-versjon uten vokal.
+Visa går gjennom pensumreglene én for én, i rekkefølge, og forteller kort hva hver regel sier.
+Melodien er «Blinke, blinke, lille stjerne» (fransk folketone fra 1700-tallet), spilt rolig på et
+dempet piano. Lydfilen har ingen vokal – den er til å synge med. I appen kan teksten også leses opp.
 
 Kjør fra repoets rot:  python3 verktoy/lag_visa.py
 Krever numpy og ffmpeg (med libmp3lame).
@@ -19,112 +20,89 @@ import numpy as np
 
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 44100
-BPM = 120
+BPM = 96
 SLAG = 60 / BPM
 
 # ───────────────────────── Tekst ─────────────────────────
-# Hvert vers har 6 linjer, én per frase i melodien (A B C C A B).
-
-REFRENG = ('Reglene du skal kunne', [
-    'En, to, tre og fi-re, fem,',
-    'seks og tret-ten, fjor-ten, fem-ten,',
-    'at-ten, tju-e, tju-e-én –',
-    'lær dem al-le, hver og én!',
-    'Num-mer først og bok-stav så,',
-    "syng med oss, så sit-ter'n på!",
-])
+# Én regel per vers, i rekkefølge. Vers med 4 linjer synges på frasene A B C B, vers med 2 linjer på A B.
 
 VERS = [
-    REFRENG,
-    ('Regel 1 – anvendelse', [
-        'Re-gel én – nå skal du få:',
-        'a: alt hav der skip kan gå,',
-        'b: i havn kan sær-reg-ler stå,',
-        'c: for krigs-skip og kon-voi,',
-        'd: tra-fikk-se-pa-re-ring – o-hoi!',
-        'e: spe-si-al-skip, så godt det går.',
+    ('Regel 1 – hvor reglene gjelder', [
+        'Re-gel én: der skip kan gå,',
+        'på hav og fjord, for sto-re og små.',
+        'I havn kan eg-ne reg-ler stå,',
+        'men de skal lig-ne mest mu-lig på.',
     ]),
     ('Regel 2 – ansvar', [
         'Re-gel to er an-svar, ja:',
-        'a: godt sjø-mann-skap må du ha,',
-        'in-gen fri-tas, stor og små –',
-        're-der, fø-rer, mann-skap må.',
-        'b: står fa-ren rett for-an,',
-        'av-vik fra reg-le-ne du kan.',
+        'godt sjø-mann-skap må du ha.',
+        'Er fa-ren u-mid-del-bar og nær,',
+        'kan du av-vi-ke fra reg-le-ne der.',
     ]),
-    ('Regel 3 – definisjoner (a–e)', [
-        'Tre er de-fi-ni-sjo-ner:',
-        'a: far-tøy – all slags far-kost,',
-        'b: ma-skin-dre-vet, mo-tor-kraft,',
-        'c: seil-far-tøy – mo-tor av,',
-        'd: fis-ker, red-skap hol-der fast,',
-        'e: sjø-fly som kan lan-de på.',
+    ('Regel 3 – definisjoner', [
+        'Re-gel tre for-kla-rer ord:',
+        'seil-far-tøy har mo-tor av om bord,',
+        'ma-skin-dre-vet går for mo-tor-kraft,',
+        'un-der-veis: ik-ke an-kret, ik-ke fast.',
     ]),
-    ('Regel 3 – definisjoner (f–k)', [
-        'f: ik-ke un-der kom-man-do,',
-        'g: be-gren-set av job-ben, jo,',
-        'h: hem-met av dyp-gang, ik-ke fri,',
-        'i: un-der-veis – løs og fri,',
-        'j: størs-te leng-de, bred-de òg,',
-        'k: i sik-te – kun når du ser.',
+    ('Regel 3 – definisjoner (forts.)', [
+        'Ik-ke un-der kom-man-do: no-e er galt,',
+        'be-gren-set: ar-bei-det sty-rer alt;',
+        'i sik-te: når du ser det med ditt øy-e,',
+        'ned-satt sikt: tå-ke, snø og regn – vær nøy-e!',
     ]),
-    ('Regel 3 (l–m), regel 4 og regel 5', [
-        'l: ned-satt sikt – tå-ke, snø, regn,',
-        'm: WIG flyr lavt på bak-ke-ef-fekt.',
-        'Fi-re: al-le sikt-for-hold',
-        'gjel-der det, så hold det godt!',
-        'Fem: ut-kikk – syn og hør-sel,',
-        'og med al-le mid-ler, all tid!',
+    ('Regel 4 – alle siktforhold', [
+        'Re-gel fi-re si-er: u-an-sett sikt',
+        'er ut-kikk og sik-ker fart din plikt.',
+    ]),
+    ('Regel 5 – utkikk', [
+        'Re-gel fem: hold ut-kikk all tid,',
+        'med syn og hør-sel, og med flid;',
+        'bruk al-le mid-ler du har om bord,',
+        'så du ser fa-ren før den blir stor.',
     ]),
     ('Regel 6 – sikker fart', [
-        'Seks er sik-ker fart – kan stop-pe:',
-        'a en: sikt, og a to: tra-fikk,',
-        'a tre: stopp og sving-ev-ne,',
-        'a fi-re: lys fra land om nat-ta,',
-        'a fem: vind, sjø, strøm og fa-rer,',
-        'a seks: dyp-gang mot vann-dyb-den.',
+        'Re-gel seks: hold sik-ker fart,',
+        'så du kan stop-pe og vi-ke klart.',
+        'Tenk på sikt, tra-fikk, vind og strøm på tur,',
+        'dyp-gang, lys fra land og hvor-dan du snur.',
     ]),
     ('Regel 13 – innhenting', [
-        'Tret-ten: når du hen-ter inn,',
-        'a: da vi-ker du, min venn!',
-        'b: tju-e-to kom-ma fem bak tvers,',
-        'ser du ba-re ak-ter-lys;',
-        'c: i tvil? Du hen-ter inn!',
-        'd: til du er pas-sert og klar.',
+        'Re-gel tret-ten: hen-ter du inn,',
+        'så er det du som vi-ker, min venn.',
+        'Ser du ba-re ak-ter-lys, el-ler er i tvil,',
+        'så vik til du er klar – om så det tar en mil!',
     ]),
-    ('Regel 14 og 15 – møtende og kryssende kurser', [
-        'Fjor-ten: mø-tes rett for-an,',
-        'a: styr-bord beg-ge, så godt de kan,',
-        'b: topp-lys o-ver-ett, rødt og grønt,',
-        'c: i tvil? Da mø-tes du.',
-        'Fem-ten: har du den på styr-bord,',
-        'vik – og helst ik-ke for-e-nom!',
+    ('Regel 14 – møtende kurser', [
+        'Re-gel fjor-ten: to ma-skin-skip for-an,',
+        'beg-ge drei-er styr-bord – så godt de kan.',
+        'Ser du beg-ge si-de-lys, grønt og rødt,',
+        'el-ler er i tvil – da er de-re møtt!',
+    ]),
+    ('Regel 15 – kryssende kurser', [
+        'Re-gel fem-ten: har du den på styr-bord',
+        'når kur-se-ne krys-ses – så vik, ta mitt ord!',
+        'Gå ak-ten-om, helst ik-ke for-e-nom –',
+        'to ma-skin-skip, det er hva det hand-ler om.',
     ]),
     ('Regel 18 – hvem viker for hvem', [
-        'At-ten a: ma-skin vi-ker for',
-        'kom-man-do-løs, be-gren-set, fis-ke, seil;',
-        'b: seil vi-ker for de tre,',
-        'c: fis-ke vi-ker for de to,',
-        'd: ik-ke hind-re dyp-gangs-skip,',
-        'e: sjø-fly, f: WIG – hold deg klar!',
+        'Re-gel at-ten: hvem vi-ker for hvem?',
+        'Ma-skin vi-ker for seil og fis-ke og dem',
+        'som ik-ke kan ma-nø-vre-re fritt;',
+        'seil for fis-ke, fis-ke for dem – det er gitt.',
     ]),
     ('Regel 20 – når lanterner og signalfigurer vises', [
-        'Tju-e: når skal ly-se-ne vi-ses?',
-        'a: i all slags vær og vind,',
-        'b: sol-ned-gang til sol-opp-gang,',
-        'c: ned-satt sikt – om da-gen òg,',
-        'd: sig-nal-fi-gu-rer om da-gen,',
-        'e: krav i ved-legg én, så klart!',
+        'Re-gel tju-e: lan-ter-ner skal på',
+        'fra sol går ned til sol går opp – og så',
+        'om da-gen òg, når sik-ten er ned-satt;',
+        'fi-gu-rer om da-gen – all slags vær, dag og natt.',
     ]),
     ('Regel 21 – lanterner', [
-        'Tju-e-én, a: topp-lys, hvitt,',
-        'to-hun-dre og tju-e-fem;',
-        'b: si-de-lys, grønt og rødt,',
-        'hund-re-tolv og en halv hver;',
-        'c: ak-ter-lys, hund-re-tret-ti-fem,',
-        'd: gult slep, e: rundt, f: blink!',
+        'Re-gel tju-e-én: topp-lys hvitt for-an,',
+        'si-de-lys: grønt på styr-bord, rødt på ba-bord, mann!',
+        'Ak-ter-lys er hvitt og ly-ser bak,',
+        'og sle-pe-lys er gult – sånn er den sak.',
     ]),
-    REFRENG,
 ]
 
 # ───────────────────────── Melodi og akkorder ─────────────────────────
@@ -136,7 +114,7 @@ FRASER = {
     'C': [G4, G4, F4, F4, E4, E4, D4],
 }
 VARIGHET = [1, 1, 1, 1, 1, 1, 2]
-REKKE = ['A', 'B', 'C', 'C', 'A', 'B']
+REKKE = {4: ['A', 'B', 'C', 'B'], 2: ['A', 'B']}
 AKKORDER = {  # én akkord per to slag
     'A': ['C', 'C', 'F', 'C'],
     'B': ['F', 'C', 'G', 'C'],
@@ -190,72 +168,31 @@ def piano(m, dur):
     n = int((dur + 0.6) * SR)
     t = np.arange(n) / SR
     f = mtof(m)
-    lyd = sum((1 / k ** 1.4) * np.sin(2 * np.pi * f * k * t) * np.exp(-t * (1.2 + 0.7 * k)) for k in range(1, 7))
-    env = np.minimum(1, t / 0.004)
+    lyd = sum((1 / k ** 1.6) * np.sin(2 * np.pi * f * k * t) * np.exp(-t * (1.4 + 0.8 * k)) for k in range(1, 6))
+    env = np.minimum(1, t / 0.006)
     slipp = int(dur * SR)
     env[slipp:] *= np.exp(-(t[slipp:] - dur) / 0.12)
-    return lyd * env
-
-
-def floyte(m, dur):
-    n = int((dur + 0.15) * SR)
-    t = np.arange(n) / SR
-    f = mtof(m)
-    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1, t / 0.3)
-    fase = 2 * np.pi * f * np.cumsum(vib) / SR
-    lyd = np.sin(fase) + 0.25 * np.sin(2 * fase) + 0.08 * np.sin(3 * fase)
-    env = np.minimum(1, t / 0.03)
-    slipp = int(max(dur - 0.04, 0.02) * SR)
-    env[slipp:] *= np.exp(-(t[slipp:] - t[slipp]) / 0.05)
     return lyd * env
 
 
 def flate(noter, dur):
     n = int((dur + 0.3) * SR)
     t = np.arange(n) / SR
-    lyd = sum(np.sin(2 * np.pi * mtof(m) * t) + 0.3 * np.sin(4 * np.pi * mtof(m) * t) for m in noter)
-    env = np.minimum(1, t / 0.08)
+    lyd = sum(np.sin(2 * np.pi * mtof(m) * t) for m in noter)
+    env = np.minimum(1, t / 0.15)
     slipp = int(dur * SR)
-    env[slipp:] *= np.exp(-(t[slipp:] - dur) / 0.12)
+    env[slipp:] *= np.exp(-(t[slipp:] - dur) / 0.15)
     return lyd * env / len(noter)
 
 
 def bass(m, dur):
     n = int((dur + 0.3) * SR)
     t = np.arange(n) / SR
-    f = mtof(m)
-    lyd = (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(4 * np.pi * f * t)) * np.exp(-t * 2.2)
-    env = np.minimum(1, t / 0.006)
+    lyd = np.sin(2 * np.pi * mtof(m) * t) * np.exp(-t * 2.5)
+    env = np.minimum(1, t / 0.01)
     slipp = int(dur * SR)
     env[slipp:] *= np.exp(-(t[slipp:] - dur) / 0.08)
     return lyd * env
-
-
-def tromme():
-    n = int(0.22 * SR)
-    t = np.arange(n) / SR
-    f = 45 + 70 * np.exp(-t * 30)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 18)
-
-
-RNG = np.random.default_rng(7)
-
-
-def shaker():
-    n = int(0.08 * SR)
-    t = np.arange(n) / SR
-    s = RNG.standard_normal(n)
-    s = np.diff(s, prepend=0)  # enkel diskantfilter
-    return s * np.exp(-t * 60)
-
-
-def klokke(m=79):
-    n = int(3.5 * SR)
-    t = np.arange(n) / SR
-    f = mtof(m)
-    lyd = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * d)
-              for r, a, d in [(1, 1, 1.1), (2.0, 0.45, 1.6), (2.76, 0.6, 1.9), (4.07, 0.3, 2.6), (5.4, 0.2, 3.2)])
-    return lyd * np.minimum(1, t / 0.002)
 
 
 # ───────────────────────── Sett sammen ─────────────────────────
@@ -266,36 +203,25 @@ def lag():
     def legg(start_slag, lyd, vol):
         hendelser.append((start_slag * SLAG, lyd, vol))
 
-    def akkord(navn, start, slag, perk=True):
+    def akkord(navn, start, slag):  # dempet akkompagnement
         noter, b = GREP[navn]
-        legg(start, flate(noter, slag * SLAG), 0.16)
-        legg(start, bass(b, slag * SLAG), 0.34)
-        if perk:
-            for k in range(int(slag)):
-                s = start + k
-                if int(s) % 2 == 0:
-                    legg(s, tromme(), 0.30)
-                else:
-                    legg(s, shaker(), 0.07)
+        legg(start, flate(noter, slag * SLAG), 0.06)
+        legg(start, bass(b, slag * SLAG), 0.12)
 
-    # Intro: to klokkeslag og to takter
-    legg(0, klokke(), 0.22)
-    legg(1, klokke(), 0.18)
-    akkord('C', 0, 4, perk=False)
-    akkord('G', 4, 4)
-    slag = 8.0
+    # Kort intro: én takt C
+    akkord('C', 0, 4)
+    slag = 4.0
 
     data = []
     for vi, (tittel, linjer) in enumerate(VERS):
         vers = {'tittel': tittel, 'linjer': []}
         for li, linje in enumerate(linjer):
-            frase = REKKE[li]
+            frase = REKKE[len(linjer)][li]
             ord_ = stavelser(linje)
             n = sum(k for _, k in ord_)
             toner = toner_for_linje(frase, n)
             for p, s, d, _ in toner:
-                legg(slag + s, piano(p, d * SLAG), 0.30)
-                legg(slag + s, floyte(p, d * SLAG), 0.16)
+                legg(slag + s, piano(p, d * SLAG), 0.32)
             for k, navn in enumerate(AKKORDER[frase]):
                 akkord(navn, slag + 2 * k, 2)
             # Tidskoder: hvert ord starter på sin første stavelse
@@ -308,21 +234,19 @@ def lag():
             vers['linjer'].append({'t': round(slag * SLAG, 2), 'slutt': round((slag + 8) * SLAG, 2), 'ord': ord_tid})
             slag += 8
         data.append(vers)
-        if vi < len(VERS) - 1:  # mellomspill: C og G7
+        if vi < len(VERS) - 1:  # pust mellom versene: C og G7
             akkord('C', slag, 2)
             akkord('G7', slag + 2, 2)
             slag += 4
 
-    # Avslutning
-    akkord('C', slag, 4, perk=False)
-    legg(slag, klokke(), 0.2)
-    slutt_sek = (slag + 4) * SLAG + 2.0
+    akkord('C', slag, 4)  # avslutning
+    slutt_sek = (slag + 4) * SLAG + 1.5
 
     buf = np.zeros(int(slutt_sek * SR) + SR)
     for start, lyd, vol in hendelser:
         i = int(start * SR)
         buf[i:i + len(lyd)] += vol * lyd[: max(0, len(buf) - i)]
-    buf /= np.max(np.abs(buf)) / 0.89
+    buf /= np.max(np.abs(buf)) / 0.85
     fade = int(1.5 * SR)
     buf[-fade:] *= np.linspace(1, 0, fade)
     return buf, data, slutt_sek
@@ -337,11 +261,11 @@ def skriv(buf, data, varighet):
             w.setframerate(SR)
             w.writeframes((buf * 32767).astype(np.int16).tobytes())
         mp3 = os.path.join(ROT, 'sjoveisvisa.mp3')
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-codec:a', 'libmp3lame', '-b:a', '80k',
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-codec:a', 'libmp3lame', '-b:a', '64k',
                         '-metadata', 'title=Sjøveisvisa', '-metadata', 'album=MBF eksamensøving', mp3], check=True)
     visa = {
         'tittel': 'Sjøveisvisa',
-        'melodi': 'Blinke, blinke, lille stjerne (samme melodi som ABC-sangen)',
+        'melodi': 'Blinke, blinke, lille stjerne',
         'fil': 'sjoveisvisa.mp3',
         'varighet': round(varighet, 1),
         'vers': data,

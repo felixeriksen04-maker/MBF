@@ -52,7 +52,7 @@ Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks.
 
 ## Sjøveisvisa
 
-`sjoveisvisa.mp3` er en syng-med-versjon (uten vokal) av «Sjøveisvisa» på melodien «Blinke, blinke, lille stjerne». Teksten og tidskodene som får ordene til å lyse opp i appen, ligger i `visa.js`. Begge lages av `verktoy/lag_visa.py` – endre teksten der og kjør `python3 verktoy/lag_visa.py` (krever numpy og ffmpeg). Sangen strømmes fra nettet og lagres ikke for bruk uten nett.
+«Sjøveisvisa» går gjennom pensumreglene én for én, i rekkefølge. `sjoveisvisa.mp3` er en rolig syng-med-versjon (dempet piano, uten vokal) på melodien «Blinke, blinke, lille stjerne», og i appen kan teksten også leses opp med enhetens innebygde stemme. Teksten og tidskodene som får ordene til å lyse opp, ligger i `visa.js`. Begge lages av `verktoy/lag_visa.py` – endre teksten der og kjør `python3 verktoy/lag_visa.py` (krever numpy og ffmpeg). Sangen strømmes fra nettet og lagres ikke for bruk uten nett.
 
 ## Bruk uten å publisere
 

@@ -184,6 +184,7 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 .skjul-tekst .lrow .lt, .skjul-ref .lrow .ref { color: transparent; background: var(--surface-2); border-radius: 6px; user-select: none; }
 .skjul-tekst .lrow.vis .lt, .skjul-ref .lrow.vis .ref { color: inherit; background: none; }
 .skjul-ref .lrow.vis .ref { color: var(--accent); }
+.kontroll { position: sticky; top: 8px; z-index: 5; padding: 12px 14px; }
 .vers h3 { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
 .vlinje { padding: 6px 8px; margin: 0 -8px; border-radius: 8px; font-size: 17px; line-height: 1.5; cursor: pointer; }
 .vlinje.na { background: var(--accent-soft); }
@@ -450,7 +451,7 @@ function renderHome(behold) {
           `<button type="button" data-nr="${r.nr}" aria-pressed="${valgtRegler.includes(r.nr)}">${r.nr}</button>`).join('')}</div></div>
       <div class="exams" style="margin-top:16px">
         <button class="exam" id="puggOversikt"><b>Regeloversikt</b><span>Alle reglene med nummer og bokstav. Skjul teksten eller bokstavene og test deg selv.</span></button>
-        <button class="exam" id="puggVisa"><b>${esc(VISA.tittel)}</b><span>Syng deg gjennom reglene på melodien «Blinke, blinke, lille stjerne». Ordene lyser opp i takt.</span><span class="meta">Syng med · ${fmt(VISA.varighet / 60)} min</span></button>
+        <button class="exam" id="puggVisa"><b>${esc(VISA.tittel)}</b><span>Én regel om gangen, i rekkefølge: hva hver regel sier. Syng med på «Blinke, blinke, lille stjerne», eller få teksten lest opp.</span><span class="meta">Syng med eller les opp · ${fmt(VISA.varighet / 60)} min</span></button>
         <button class="exam" id="puggFinn"><b>Finn regelen</b><span>Hvilken regel og bokstav sier dette? Flervalg og plassering.</span><span class="meta">${puggUtvalg('finn').length} oppgaver</span></button>
         <button class="exam" id="puggKort"><b>Flashcards</b><span>Hva sier regel 13 (c)? Tenk gjennom svaret, vis fasit og vurder deg selv.</span><span class="meta">${puggUtvalg('kort').length} kort</span></button>
       </div>
@@ -694,14 +695,20 @@ function renderBrowse() {
 /* ───────── Regeloversikt (pugg) ───────── */
 /* ───────── Sjøveisvisa: avspiller med tekst som lyser opp i takt ───────── */
 let visaLyd = null;
-function stoppVisa() { if (visaLyd) { visaLyd.pause(); visaLyd = null; } }
+function stoppVisa() {
+  if (visaLyd) { visaLyd.pause(); visaLyd = null; }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
 
 function renderSong() {
   window.scrollTo(0, 0); setTimer(false); session = null; stoppVisa();
   app.innerHTML = `
     <section class="card">
       <div class="row" style="margin-bottom:8px"><h2 style="margin:0">${esc(VISA.tittel)}</h2><button class="btn ghost" id="back">Til start</button></div>
-      <p class="hint" style="margin:0 0 12px">Melodi: ${esc(VISA.melodi)}. Syng med – ordene lyser opp i takt med musikken. Trykk på en linje for å hoppe dit. «a en, a to …» betyr regel 6 (a)(i), (a)(ii) …</p>
+      <p class="hint" style="margin:0">Én regel om gangen, i rekkefølge. Syng med på melodien «${esc(VISA.melodi)}» – ordene lyser opp i takt, og et trykk på en linje hopper dit – eller få teksten lest opp.</p>
+    </section>
+    <section class="card kontroll">
+      <div class="row" style="margin-bottom:10px;justify-content:flex-start"><button class="btn" id="lesOpp">Les opp teksten</button><span class="hint" id="stemmeInfo"></span></div>
       <audio id="visaLyd" controls preload="metadata" src="${esc(VISA.fil)}" style="width:100%"></audio>
     </section>
     ${VISA.vers.map(v => `<section class="card vers"><h3>${esc(v.tittel)}</h3>
@@ -731,6 +738,37 @@ function renderSong() {
   lyd.addEventListener('seeked', oppdater);
   $$('.vlinje').forEach(l => l.onclick = () => { lyd.currentTime = Math.max(0, +l.dataset.t - 0.2); lyd.play(); });
   $('#back').onclick = renderHome;
+
+  // Les opp med enhetens innebygde stemme – tydelig tale, linje for linje
+  const knapp = $('#lesOpp'), info = $('#stemmeInfo'), synth = window.speechSynthesis;
+  if (!synth) { knapp.disabled = true; info.textContent = 'Nettleseren din kan ikke lese opp tekst.'; return; }
+  synth.getVoices(); // starter innlastingen av stemmene
+  let leser = false;
+  const merk = i => {
+    linjer.forEach((l, k) => l.classList.toggle('na', k === i));
+    if (i >= 0) linjer[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  const ferdig = () => { leser = false; knapp.textContent = 'Les opp teksten'; merk(-1); };
+  knapp.onclick = () => {
+    if (leser) { synth.cancel(); ferdig(); return; }
+    lyd.pause();
+    const stemmer = synth.getVoices();
+    const norsk = stemmer.find(v => /^(nb|no|nn)([-_]|$)/i.test(v.lang)) || stemmer.find(v => /norsk|norwegian/i.test(v.name));
+    info.textContent = norsk ? `Stemme: ${norsk.name}` : 'Fant ingen norsk stemme på enheten – bruker standardstemmen.';
+    synth.cancel();
+    leser = true;
+    knapp.textContent = 'Stopp opplesingen';
+    linjer.forEach((l, i) => {
+      const u = new SpeechSynthesisUtterance(l.textContent);
+      u.lang = norsk ? norsk.lang : 'nb-NO';
+      if (norsk) u.voice = norsk;
+      u.rate = 0.9;
+      u.onstart = () => { if (leser) merk(i); };
+      if (i === linjer.length - 1) u.onend = () => { if (leser) ferdig(); };
+      synth.speak(u);
+    });
+  };
+  lyd.addEventListener('play', () => { if (leser) { synth.cancel(); ferdig(); } });
 }
 
 function renderRules() {
