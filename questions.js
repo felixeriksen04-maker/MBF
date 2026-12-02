@@ -583,10 +583,10 @@ mc('sjovei', 'Hva menes med et «fartøy ikke under kommando»?',
   'Regel 3(f).', { ns: true });
 mc('sjovei', 'Hvilket fartøy har vikeplikt når et maskindrevet fartøy og et seilfartøy møtes?',
   ['Seilfartøyet', 'Det maskindrevne fartøyet', 'Det største fartøyet', 'Fartøyet med høyest fart'], 1,
-  'Regel 18(a): et maskindrevet fartøy underveis skal holde av veien for et seilfartøy (unntatt ved innhenting, trange farvann og trafikkseparering).', { ns: true });
+  'Regel 18(a): et maskindrevet fartøy underveis skal holde av veien for et seilfartøy (unntatt ved innhenting, der regel 13 går foran).', { ns: true });
 mc('sjovei', 'I hvilken situasjon gjelder IKKE regel 18 om ansvar mellom fartøy?',
-  ['Ved innhenting (regel 13)', 'I trange farvann (regel 9)', 'Ved kryssende kurser', 'Både a og b er korrekte'], [3, 0],
-  'Regel 18 starter med «Unntatt der hvor reglene 9, 10 og 13 krever noe annet». Derfor er d (både a og b) mest korrekt. Øvingsarket markerer a – begge godtas her.', { ns: true });
+  ['Ved innhenting (regel 13)', 'Når et maskindrevet fartøy møter et seilfartøy', 'Når et seilfartøy møter et fartøy som fisker', 'Når et maskindrevet fartøy møter et fartøy som ikke er under kommando'], 0,
+  'Ved innhenting går regel 13 foran regel 18: det innhentende fartøyet skal alltid holde av veien – også et seilfartøy som innhenter et maskindrevet fartøy. I de andre situasjonene gjelder regel 18.', { ns: true });
 mc('sjovei', 'Et fartøy som fisker har vikeplikt for:',
   ['Et seilfartøy', 'Et fartøy som ikke er under kommando', 'Et fartøy med begrenset evne til å manøvrere', 'Et maskindrevet fartøy'], [1, 2],
   'Regel 18(c): et fartøy som fisker skal holde av veien for både fartøy ikke under kommando og fartøy med begrenset evne til å manøvrere. Øvingsarket markerer b – både b og c godtas.', { ns: true });
@@ -611,20 +611,17 @@ mc('sjovei', 'To maskindrevne fartøy møtes på motsatte kurser. Hva skal de gj
   ['Begge vike til styrbord og passere babord mot babord', 'Begge vike til babord', 'Det minste fartøyet viker', 'Det som har den andre på styrbord side viker'], 0,
   'Regel 14(a).');
 mc('sjovei', 'Hva ser du om natten når et fartøy kommer rett mot deg på motsatt kurs?',
-  ['Topplanternene overett og/eller begge sidelanternene', 'Kun grønn sidelanterne', 'Kun akterlanternen', 'To røde rundtlysende lanterner'], 0,
+  ['Topplanternene overett og/eller begge sidelanternene', 'Kun grønn sidelanterne', 'Kun akterlanternen', 'Kun rød sidelanterne'], 0,
   'Regel 14(b).');
 mc('sjovei', 'To maskindrevne fartøy har kryssende kurser. Hvem viker (regel 15)?',
   ['Fartøyet som har det andre på sin styrbord side', 'Fartøyet som har det andre på sin babord side', 'Det største fartøyet', 'Begge skal vike til styrbord'], 0,
   'Den som har det andre på styrbord side viker – og skal om mulig unngå å gå forenom det andre.');
 mc('sjovei', 'Som vikepliktig fartøy i en kryssende situasjon skal du om mulig unngå å …',
   ['Gå forenom (foran) det andre fartøyet', 'Gå aktenom det andre fartøyet', 'Redusere farten', 'Endre kurs til styrbord'], 0,
-  'Regel 15: unngå å gå forenom. Regel 16: handle tidlig og tydelig.');
+  'Regel 15: den som har vikeplikt skal, såfremt omstendighetene tillater det, unngå å gå forenom det andre fartøyet.');
 mc('sjovei', 'Du ser den RØDE sidelanternen til et maskindrevet fartøy på din styrbord baug, med konstant peiling. Hva gjelder?',
   ['Du har vikeplikt – vik tidlig og tydelig, helst til styrbord og aktenom', 'Det andre fartøyet har vikeplikt', 'Begge skal vike til babord', 'Du skal holde kurs og fart'], 0,
-  'Fartøyet er på din styrbord side og du ser babord side av det – kryssende situasjon der du skal holde av veien (regel 15/16).');
-mc('sjovei', 'Hva betyr konstant peiling og minkende avstand til et annet fartøy?',
-  ['Fare for sammenstøt', 'At fartøyene vil passere klar av hverandre', 'At det andre fartøyet innhenter deg', 'At det andre fartøyet ligger for anker'], 0,
-  'Regel 7: fare for sammenstøt foreligger hvis kompasspeilingen ikke endrer seg merkbart.', { sup: true });
+  'Fartøyet er på din styrbord side og du ser babord side av det – kryssende situasjon der du skal holde av veien (regel 15).');
 mc('sjovei', 'Hvordan skal utkikk holdes ifølge regel 5?',
   ['Ved syn og hørsel og alle tilgjengelige midler', 'Kun ved radar og AIS', 'Kun visuelt', 'Ved syn om dagen og radar om natten'], 0,
   'Regel 5: syn, hørsel og alle tilgjengelige midler som er brukbare under rådende omstendigheter.');
@@ -646,12 +643,6 @@ mc('sjovei', 'En seilbåt går for seil og motor samtidig. Hva regnes den som?',
 mc('sjovei', 'Et fartøy driver med undervannsarbeid og kan ikke manøvrere fritt. Hva er det etter regel 3?',
   ['Fartøy med begrenset evne til å manøvrere', 'Fartøy ikke under kommando', 'Fartøy som holder på med å fiske', 'Fartøy hemmet av sin dypgang'], 0,
   'Andre fartøy må være ekstra oppmerksomme og holde av veien.');
-mc('sjovei', 'Hvilke signaler viser et fartøy ikke under kommando?',
-  ['To røde rundtlysende lanterner / to svarte kuler loddrett', 'Rød–hvit–rød lanterner', 'Tre røde lanterner loddrett', 'Grønn over hvit lanterne'], 0,
-  'Fartøy ikke under kommando: to røde lanterner (natt) eller to svarte kuler (dag).');
-mc('sjovei', 'Hvilke lanterner viser et fartøy med begrenset evne til å manøvrere?',
-  ['Rød–hvit–rød loddrett', 'To røde loddrett', 'Grønn over hvit', 'Rød over hvit'], 0,
-  'Begrenset evne til å manøvrere: rød–hvit–rød (eller tilsvarende dagsignal).');
 mc('sjovei', 'Hva er den viktigste forskjellen mellom «ikke under kommando» og «begrenset evne til å manøvrere»?',
   ['Årsaken: akutt havari/teknisk feil vs. pågående arbeid eller aktivitet', 'Fartøyets størrelse', 'Om fartøyet har los om bord', 'Det er ingen forskjell'], 0,
   'NUC: uforutsett (maskinstopp, rorfeil). RAM: planlagt arbeid (kabellegging, sleping, minerydding).');
@@ -676,9 +667,6 @@ mc('sjovei', 'Du fører et maskindrevet fartøy og møter et fartøy som holder 
 mc('sjovei', 'Hvilket fartøy må et seilfartøy underveis holde av veien for (regel 18 b)?',
   ['Et fartøy som holder på med å fiske', 'Et maskindrevet fartøy underveis', 'Et sjøfly på vannet', 'Et mindre seilfartøy'], 0,
   'Seilfartøy viker for fartøy ikke under kommando, med begrenset evne til å manøvrere og fartøy som fisker.');
-mc('sjovei', 'I et trangt farvann (regel 9): hvilket fartøy skal et seilfartøy ikke hindre?',
-  ['Et fartøy som bare kan navigere trygt innenfor leden', 'Alltid det største fartøyet', 'Fartøy med los om bord', 'Ingen – seilfartøyet har alltid prioritet'], 0,
-  'Regel 9: seilfartøy og fartøy under 20 m skal ikke hindre fartøy som bare kan navigere trygt i leden.', { sup: true });
 
 // Tekstoppgaver, kap. 1 del A
 tx('sjovei', 'Forklar kort hva som menes med «tilstøtende farvann» i sjøveisregel 1.',
@@ -691,14 +679,14 @@ tx('sjovei', 'Du seiler en liten seilbåt i en fjord. Er du pliktig til å følg
   'Ja. Sjøveisreglene gjelder for alle fartøy (regel 1), uansett størrelse. En fjord er tilstøtende farvann som kan befares av sjøgående fartøy, så reglene gjelder også der. Du har dermed ansvar for vikeplikt, lanterner og godt sjømannskap.',
   ['=ja', 'alle fartøy|alle', 'regel 1|=1', 'tilstøtende|fjord']);
 tx('sjovei', 'Et fartøy følger alle sjøveisreglene til punkt og prikke, men tar ikke hensyn til tett tåke som krever ekstra forsiktighet. Har mannskapet oppfylt forpliktelsene sine etter regel 2? Begrunn.',
-  'Nei. Regel 2 krever at man i tillegg til reglene utviser godt sjømannskap og tar hensyn til de særlige omstendighetene. I tett tåke må mannskapet redusere farten, bruke lydsignaler og forsterke utkikken. Å unnlate dette er mangel på aktsomhet.',
-  ['=nei', 'regel 2|sjømannskap|sjømannsskikk|aktsom', 'reduser|=fart|farten', 'lydsignal|utkikk|radar']);
+  'Nei. Regel 2 krever at man i tillegg til reglene utviser godt sjømannskap og tar hensyn til de særlige omstendighetene. I tett tåke må mannskapet redusere farten (regel 6) og forsterke utkikken (regel 5). Å unnlate dette er mangel på aktsomhet.',
+  ['=nei', 'regel 2|sjømannskap|sjømannsskikk|aktsom', 'reduser|=fart|farten', 'utkikk|radar|regel 5']);
 tx('sjovei', 'En kaptein bryter en spesifikk regel for å unngå en kollisjon i en nødsituasjon. Kan dette forsvares under regel 2? Forklar.',
   'Ja, etter regel 2(b): ved tolking og etterlevelse av reglene skal det tas hensyn til alle farer for navigeringen og sammenstøt, og til særlige omstendigheter (bl.a. fartøyets manøvreringsbegrensninger) som kan gjøre det nødvendig å avvike fra reglene for å unngå umiddelbar fare.',
   ['=ja', '2(b)|2 b|2b|regel 2', 'umiddelbar fare|unngå|fare', 'særlige omstendigheter|omstendighet|avvik']);
 tx('sjovei', 'Forklar kort forskjellen mellom et «fartøy med begrenset evne til å manøvrere» og et «fartøy ikke under kommando».',
-  'Begrenset evne til å manøvrere: begrensningen skyldes pågående arbeid/aktivitet, kan være planlagt og vedvarende (kabellegging, sleping, minerydding). Signal: rød–hvit–rød lanterner / tilsvarende dagsignal.\n\nIkke under kommando: akutt havari eller teknisk feil, midlertidig og uforutsett (maskinstopp, rorfeil). Signal: to røde lanterner / to svarte kuler.\n\nBegge har prioritet over fartøy som kan manøvrere normalt.',
-  ['arbeid|aktivitet|planlagt', 'havari|teknisk|maskinstopp|rorfeil|uforutsett', 'rød-hvit-rød|rød–hvit–rød|rød hvit rød', 'to røde|svarte kuler|to kuler']);
+  'Begrenset evne til å manøvrere (regel 3 g): begrensningen skyldes arbeidet eller aktiviteten fartøyet holder på med, og kan være planlagt og vedvarende (kabellegging, sleping, minerydding).\n\nIkke under kommando (regel 3 f): skyldes en særlig omstendighet som akutt havari eller teknisk feil, og er midlertidig og uforutsett (maskinstopp, rorfeil).\n\nBegge har prioritet over fartøy som kan manøvrere normalt (regel 18).',
+  ['arbeid|aktivitet|planlagt', 'havari|teknisk|maskinstopp|rorfeil|uforutsett', 'prioritet|vike|holde av veien|regel 18']);
 tx('sjovei', 'Gi to eksempler på hva som kan regnes som et «fartøy som holder på med å fiske» etter regel 3.',
   'Regel 3(d): ethvert fartøy som fisker med garn, liner, trål eller andre fiskeredskaper som begrenser manøvreringsevnen (men ikke liner på slep/dorg).\n• En tråler som sleper trål\n• Et fartøy som setter eller trekker garn',
   ['trål', 'garn', 'redskap|line|not', 'begrenser|manøvrer']);
@@ -706,7 +694,7 @@ tx('sjovei', 'Et fartøy driver med undervannsarbeid og kan ikke manøvrere frit
   'Fartøy med begrenset evne til å manøvrere. Andre fartøy må være ekstra oppmerksomme og har vikeplikt for å unngå sammenstøt.',
   ['begrenset evne|begrenset', 'vikeplikt|holde av veien|vike', 'oppmerksom|avstand']);
 tx('sjovei', 'En seilbåt bruker motoren i tillegg til seilene. Hvordan skal den kategoriseres etter regel 3, og hvorfor er dette viktig?',
-  'Den regnes som et maskindrevet fartøy. Det er viktig fordi det endrer hvilke vikepliktsregler som gjelder – den mister «seilfartøyets» rettigheter og må følge reglene for maskindrevne fartøy (og føre riktige signaler).',
+  'Den regnes som et maskindrevet fartøy. Det er viktig fordi det endrer hvilke vikepliktsregler som gjelder – den mister «seilfartøyets» rettigheter og må følge reglene for maskindrevne fartøy.',
   ['maskindrevet|motorfartøy|motordrevet', 'vikeplikt|regler']);
 
 // Tekstoppgaver, kap. 1 del B
@@ -738,8 +726,8 @@ tx('sjovei', 'Hvordan kan bakgrunnsbelysning om natten påvirke vurderingen av s
   'Sterk bakgrunnsbelysning kan gjøre det vanskelig å se andre fartøys lanterner, vurdere avstander og hastigheter, og kan gi blending. For å kompensere bør farten senkes, så man får nok tid til å vurdere og reagere.',
   ['vanskelig|synlighet|=se', 'lantern|lys', 'avstand|vurdere|blend', 'reduser|senke|lavere|=fart']);
 tx('sjovei', 'Du er kaptein på et lasteskip som nærmer seg en travel havn i tett tåke. Hvilke faktorer vil du vurdere for å bestemme sikker fart, og hvordan justerer du farten?',
-  'Jeg senker farten betydelig så jeg har tid og plass til å oppdage og reagere på farer. Jeg bruker radar, AIS og navigasjonsutstyret aktivt, forsterker utkikken (syn og hørsel) og gir lydsignaler. Jeg tar hensyn til fartøyets manøvreringsevne/stoppedistanse, trafikktettheten i havnen og vær-/strømforholdene.',
-  ['senke|reduser|lav', 'radar', '=ais', 'utkikk|lydsignal', 'manøvrer|stopp', 'trafikk']);
+  'Jeg senker farten betydelig så jeg har tid og plass til å oppdage og reagere på farer. Jeg bruker radar, AIS og navigasjonsutstyret aktivt og forsterker utkikken (syn og hørsel). Jeg tar hensyn til fartøyets manøvreringsevne/stoppedistanse, trafikktettheten i havnen og vær-/strømforholdene.',
+  ['senke|reduser|lav', 'radar', '=ais', 'utkikk', 'manøvrer|stopp', 'trafikk']);
 tx('sjovei', 'Et fartøy nærmer seg et annet aktenfra. Ved hvilken vinkel regnes det som innhenting etter regel 13?',
   'Når det kommer fra en retning mer enn 22,5° aktenfor tvers av det andre fartøyet.',
   ['22,5|22.5', 'aktenfor tvers|akterut for tvers|aktenfor']);
@@ -750,11 +738,11 @@ tx('sjovei', 'Når opphører et fartøys status som «innhentende fartøy» ette
   'Først når det er endelig passert og klaret. Regel 13(d): en senere peilingsendring gjør ikke det innhentende fartøyet til et kryssende fartøy, og fritar det ikke fra plikten til å holde seg klar.',
   ['passert', 'klar', 'peiling']);
 tx('sjovei', 'Et fartøy innhenter et annet på styrbord side. Etter passering ønsker det å krysse kursen til det innhentede fartøyet. Hvilke regler gjelder nå?',
-  'Fartøyet er fortsatt innhentende etter regel 13(d) – peilingsendringen gjør det ikke til et kryssende fartøy (regel 15). Det har vikeplikt til det innhentede fartøyet er endelig passert og klaret, og må derfor ikke krysse kursen før det er godt klar. Regel 8 (tidlig og tydelig manøver, god avstand) gjelder også.\n\n(Øvingsarket viser til regel 13 og 9/15.)',
+  'Fartøyet er fortsatt innhentende etter regel 13(d) – peilingsendringen gjør det ikke til et kryssende fartøy (regel 15). Det har vikeplikt til det innhentede fartøyet er endelig passert og klaret, og må derfor ikke krysse kursen før det er godt klar.',
   ['13', 'innhent|vikeplikt|holde av veien', 'passert|klar', 'peiling|kryss']);
 tx('sjovei', 'Hvordan skal et fartøy manøvrere for å unngå kollisjon når det innhenter et annet?',
-  'Det innhentende fartøyet har hele ansvaret. Det må justere kurs og/eller fart for å passere trygt og på god avstand – på babord eller styrbord side. Lydsignaler kan brukes for å varsle intensjoner. Det innhentede fartøyet skal holde kurs og fart.',
-  ['ansvar|vikeplikt', 'kurs', '=fart|farten', 'avstand', 'lydsignal|signal|vhf', 'holde kurs|innhentede']);
+  'Det innhentende fartøyet har hele ansvaret (regel 13). Det må justere kurs og/eller fart for å passere trygt og på god avstand – på babord eller styrbord side – og kan avklare passeringen over VHF. Det innhentede fartøyet trenger ikke endre kurs eller fart.',
+  ['ansvar|vikeplikt|regel 13', 'kurs', '=fart|farten', 'avstand', 'vhf|avklar|kalle opp', 'innhentede|trenger ikke']);
 tx('sjovei', 'Et fartøy er i tvil om det er innhentende eller ikke. Hva skal det gjøre ifølge regel 13?',
   'Regel 13(c): gå ut fra at det innhenter, og handle i samsvar med det.',
   ['gå ut fra|anta|går ut fra', 'innhent']);
@@ -777,17 +765,17 @@ tx('sjovei', 'To maskindrevne fartøy nærmer seg hverandre på kryssende kurser
   'Fartøyet som har det andre på sin styrbord side skal holde av veien, og skal – såfremt omstendighetene tillater det – unngå å gå forenom det andre fartøyet.',
   ['styrbord side|på sin styrbord|styrbord', 'holde av veien|vike|viker', 'forenom|foran']);
 tx('sjovei', 'I en kryssende situasjon – hvilken handling bør det vikepliktige fartøyet foreta?',
-  'Regel 16: handle tidlig og tydelig ved å endre kurs og/eller fart – helst ved å vike til styrbord og passere aktenom det andre fartøyet. Om nødvendig kan man kalle opp og kommunisere med det andre fartøyet.',
+  'Handle tidlig og tydelig ved å endre kurs og/eller fart – helst ved å vike til styrbord og passere aktenom det andre fartøyet. Om nødvendig kan man kalle opp og kommunisere med det andre fartøyet.',
   ['tidlig|raskt', 'tydelig|vesentlig', 'styrbord', 'aktenom|bak|akterut', '=fart|farten']);
 tx('sjovei', 'Du er vakthavende på et maskindrevet fartøy og ser et annet maskindrevet fartøy på din styrbord side med konstant peiling og minkende avstand. Hva er ditt ansvar etter regel 15?',
   'Det er fare for sammenstøt, og jeg har det andre fartøyet på min styrbord side – jeg skal holde av veien og om mulig ikke gå forenom det. Jeg handler tidlig og tydelig: reduserer farten og/eller legger til styrbord, slik at jeg går aktenom det andre fartøyet.',
   ['vikeplikt|holde av veien|vike|viker', 'styrbord', '=fart|farten|reduser', 'aktenom|bak|akterut', 'tidlig|tydelig']);
 tx('sjovei', 'Du navigerer et maskindrevet fartøy og observerer et annet maskindrevet fartøy som krysser fra babord til styrbord. Hvilken handling bør du foreta?',
-  'Det andre fartøyet har meg på sin styrbord side og har vikeplikt; jeg er kursholder (regel 17) og skal holde kurs og fart og følge nøye med. Ser det ikke ut til å vike, gir jeg minst fem korte støt og kaller det opp på VHF for å få intensjonene. Blir det nødvendig, manøvrerer jeg selv for å unngå sammenstøt (unngå å gå til babord for et fartøy på min babord side).\n\n(Øvingsarket: «Gitt at fartøyet bryter regel 15 og passerer foran meg, vil jeg avpasse farten og endre kurs … kalle opp det andre fartøyet … ved behov lydhorn.»)',
-  ['kursholder|holde kurs|vikeplikt', '=fart|farten', 'fem korte|lydsignal|lydhorn|signal', '=vhf|kalle opp|kaller opp', 'manøvrer|unngå sammenstøt|endre kurs']);
-tx('sjovei', 'Nevn to situasjoner der regel 18 ikke gjelder, og forklar hvorfor.',
-  '• Regel 9 – trange farvann: fartøy som bare kan navigere trygt i leden har prioritet, så et seilfartøy må f.eks. ikke hindre et maskindrevet fartøy der.\n• Regel 13 – innhenting: et seilfartøy som innhenter et maskindrevet fartøy har vikeplikt; regel 13 trumfer regel 18.\n(Regel 10 – trafikkseparering – er også unntatt.)',
-  ['regel 9|=9|trange farvann|trangt', 'regel 13|=13|innhent', 'trumfer|går foran|unntatt|prioritet']);
+  'Det andre fartøyet har meg på sin styrbord side, så det er det som skal holde av veien (regel 15). Jeg følger nøye med på peiling og avstand. Ser det ikke ut til å vike, kaller jeg det opp på VHF og ber om intensjonene, og avpasser fart og kurs slik at det ikke blir sammenstøt (regel 2 – godt sjømannskap; regel 2 b åpner for å avvike fra reglene for å unngå umiddelbar fare).\n\n(Øvingsarket: «Gitt at fartøyet bryter regel 15 og passerer foran meg, vil jeg avpasse farten og endre kurs slik at det ikke oppstår sammenstøt. Jeg vil også kalle opp det andre fartøyet og be om deres intensjoner. …»)',
+  ['vikeplikt|holde av veien|regel 15', 'følge med|peiling|overvåk', '=vhf|kalle opp|kaller opp', '=fart|farten|kurs', 'sammenstøt|regel 2|sjømannskap']);
+tx('sjovei', 'Når gjelder ikke regel 18 om ansvar mellom fartøy? Forklar med et eksempel.',
+  'Ved innhenting. Regel 13 går foran regel 18: et fartøy som innhenter et annet, skal alltid holde av veien. Et seilfartøy som innhenter et maskindrevet fartøy har derfor vikeplikt, selv om maskindrevne fartøy ellers skal holde av veien for seilfartøy etter regel 18.',
+  ['innhent|regel 13|=13', 'seil', 'maskindrevet|motor', 'går foran|trumfer|unntak|vikeplikt']);
 tx('sjovei', 'Du fører et maskindrevet fartøy og ser et fartøy som fisker på din styrbord side. Beskriv forpliktelsene dine etter regel 18.',
   'Regel 18(a): et maskindrevet fartøy underveis skal holde av veien for et fartøy som holder på med å fiske. Jeg holder god avstand, tar hensyn til redskapene (garn/trål) og går eventuelt rundt.',
   ['holde av veien|vike|vikeplikt', 'avstand|klar', 'redskap|garn|trål|rundt']);
@@ -797,7 +785,7 @@ tx('sjovei', 'Under hvilke forhold gjelder sjøveisregel 20?',
 tx('sjovei', 'Du seiler om dagen i klart vær og møter plutselig tett tåke. Hva gjør du med fartøyets lys etter regel 20?',
   'Tenner lanternene. Regel 20(c): lanterner som er foreskrevet skal også vises fra soloppgang til solnedgang under nedsatt sikt, og kan vises ellers når det anses nødvendig.',
   ['tenne|tenner|slå på|skru på', 'lantern|lys', 'nedsatt sikt|soloppgang|dagtid|dag']);
-tx('sjovei', 'Sant eller usant: Regel 20 krever at fartøy viser lysene i regel 23–31 kun mellom solnedgang og soloppgang. Begrunn.',
+tx('sjovei', 'Sant eller usant: Regel 20 krever at fartøy viser lanterner kun mellom solnedgang og soloppgang. Begrunn.',
   'Usant. Lanterner kreves også ved nedsatt sikt (fra soloppgang til solnedgang), og kan vises i andre situasjoner når det anses nødvendig.',
   ['usant', 'nedsatt sikt|tåke']);
 
