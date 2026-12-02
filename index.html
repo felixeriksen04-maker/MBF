@@ -177,6 +177,13 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 .gitem .gq { font-weight: 600; font-size: 15px; }
 .gitem .gp { float: right; font-weight: 700; font-variant-numeric: tabular-nums; margin-left: 10px; }
 .gitem .gp.full { color: var(--ok); } .gitem .gp.zero { color: var(--bad); } .gitem .gp.part { color: var(--mid); } .gitem .gp.todo { color: var(--accent); }
+.rule h3 { margin: 0; font-size: 18px; }
+.rule .tema { color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
+.lrow { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 15px; cursor: pointer; }
+.lrow .ref { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.skjul-tekst .lrow .lt, .skjul-ref .lrow .ref { color: transparent; background: var(--surface-2); border-radius: 6px; user-select: none; }
+.skjul-tekst .lrow.vis .lt, .skjul-ref .lrow.vis .ref { color: inherit; background: none; }
+.skjul-ref .lrow.vis .ref { color: var(--accent); }
 @media (max-width: 520px) {
   .q { font-size: 16.5px; }
   .topic .bar { width: 56px; }
@@ -200,6 +207,7 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 
 <script src="questions.js"></script>
 <script src="questions2.js"></script>
+<script src="regler.js"></script>
 <script>
 // Bildene ligger i samme mappe som index.html
 const IMG = Object.fromEntries(["anker", "ex_bru", "ex_dreie", "ex_grunt", "ex_iala", "ex_kardinal", "ex_lanterne", "ex_maane", "ex_oodano", "ex_propell", "ex_trosser", "frihet", "kjerstad", "ooda", "pivot", "sjakkel", "squat", "trosser", "utstyr"].map(k => [k, k + '.jpg']));
@@ -232,7 +240,7 @@ function record(q, score) {
   store.p[q.id] = r; persist();
 }
 const fracToScore = f => f >= .999 ? 2 : f >= .5 ? 1 : 0;
-const settings = Object.assign({ type: 'mix', topics: Object.keys(TOPICS), pool: 'all', count: 20 }, store.s || {});
+const settings = Object.assign({ type: 'mix', topics: Object.keys(TOPICS).filter(t => t !== 'pugg'), pool: 'all', count: 20 }, store.s || {});
 settings.topics = settings.topics.filter(t => TOPICS[t]);
 ['sar', 'los', 'vaer'].forEach(t => { if (!(store.s && store.s.seen2) && !settings.topics.includes(t)) settings.topics.push(t); });
 settings.seen2 = true;
@@ -402,6 +410,7 @@ function renderHome() {
   const seg = (name, items) => `<div class="seg" data-name="${name}">${items.map(([v, l]) =>
     `<button type="button" data-v="${v}" aria-pressed="${String(settings[name]) === String(v)}">${l}</button>`).join('')}</div>`;
   const ex = store.exam;
+  const pugg = Q.filter(q => q.t === 'pugg');
   const examInfo = e => { const its = flatExam(e); return `${its.length} oppgaver · ${fmt(its.reduce((a, it) => a + defPts(it.q), 0))} poeng`; };
 
   app.innerHTML = `
@@ -421,6 +430,16 @@ function renderHome() {
         <span class="linkbtns"><button class="linkbtn" id="resumeEx">Fortsett</button><button class="linkbtn" id="dropEx">Forkast</button></span></div></div>` : ''}
       <div class="exams">${EXAMS.map(e => `<button class="exam" data-e="${e.id}"><b>${esc(e.name)}</b><span>${esc(e.desc)}</span><span class="meta">${examInfo(e)}</span></button>`).join('')}</div>
       <p class="hint" style="margin:10px 0 0">Du får ikke fasit underveis – som på ekte eksamen. Etter levering retter du tekstsvarene selv mot fasiten og får poeng og omtrentlig karakter.</p>
+    </section>
+
+    <section class="card">
+      <h2>Pugg sjøveisreglene</h2>
+      <p class="hint" style="margin:-4px 0 12px">Lær hvilket nummer og hvilken bokstav som hører til hva. Pensum: regel 1, 2, 3, 4, 5, 6a, 13, 14, 15, 18, 20 og 21.</p>
+      <div class="exams">
+        <button class="exam" id="puggOversikt"><b>Regeloversikt</b><span>Alle reglene med nummer og bokstav. Skjul teksten eller bokstavene og test deg selv.</span></button>
+        <button class="exam" id="puggFinn"><b>Finn regelen</b><span>Hvilken regel og bokstav sier dette? Flervalg og plassering.</span><span class="meta">${pugg.filter(q => OBJ.includes(q.type)).length} oppgaver</span></button>
+        <button class="exam" id="puggKort"><b>Flashcards</b><span>Hva sier regel 13 (c)? Tenk gjennom svaret, vis fasit og vurder deg selv.</span><span class="meta">${pugg.filter(q => q.type === 'tx').length} kort</span></button>
+      </div>
     </section>
 
     <section class="card">
@@ -468,8 +487,11 @@ function renderHome() {
   $('#noneT').onclick = () => { settings.topics = []; saveSettings(); renderHome(); };
   $('#start').onclick = () => startSession(poolFor(settings));
   $('#browse').onclick = renderBrowse;
+  $('#puggOversikt').onclick = renderRules;
+  $('#puggFinn').onclick = () => startSession(pugg.filter(q => OBJ.includes(q.type)));
+  $('#puggKort').onclick = () => startSession(pugg.filter(q => q.type === 'tx'));
   $('#reset').onclick = () => { if (confirm('Slette all lagret fremgang?')) { store.p = {}; persist(); renderHome(); } };
-  $$('.exam', app).forEach(b => b.onclick = () => {
+  $$('.exam[data-e]', app).forEach(b => b.onclick = () => {
     if (store.exam && !confirm('Du har en påbegynt prøveeksamen. Starte på nytt og forkaste den?')) return;
     startExam(b.dataset.e);
   });
@@ -523,7 +545,7 @@ function runPracticeItem(q, done) {
       s.state.phase = 'grade';
       const text = ctl.get().trim();
       const r = txFeedback(q, text);
-      const sugg = r.has ? (r.ratio >= .75 ? 2 : r.ratio >= .35 ? 1 : 0) : -1;
+      const sugg = r.has && (q.kw || []).length ? (r.ratio >= .75 ? 2 : r.ratio >= .35 ? 1 : 0) : -1;
       inp.innerHTML = '';
       fb.innerHTML = `${r.html}<p class="hint" style="margin:16px 0 0">Hvor godt kunne du dette?</p>
         <div class="grade"><button class="g0 ${sugg === 0 ? 'sugg' : ''}" data-g="0">Kunne ikke <span class="kbd">(1)</span></button>
@@ -645,6 +667,36 @@ function renderBrowse() {
   $('#tsel').onclick = e => { const b = e.target.closest('button'); if (!b) return; topic = b.dataset.v; $$('#tsel button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); };
   $('#back').onclick = renderHome;
   draw();
+}
+
+/* ───────── Regeloversikt (pugg) ───────── */
+function renderRules() {
+  window.scrollTo(0, 0); setTimer(false); session = null;
+  const kortRef = x => x.ref.replace(/^\d+\s*/, '') || '–';
+  app.innerHTML = `
+    <section class="card">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Regeloversikt</h2><button class="btn ghost" id="back">Til start</button></div>
+      <p class="hint" style="margin:0 0 12px">Pensum: regel 1, 2, 3, 4, 5, 6a, 13, 14, 15, 18, 20 og 21. Teksten er forenklet for pugging – sjekk ordlyden i sjøveisreglene.</p>
+      <div class="seg" id="modus"><button data-v="vis" aria-pressed="true">Vis alt</button><button data-v="tekst" aria-pressed="false">Skjul teksten</button><button data-v="ref" aria-pressed="false">Skjul bokstavene</button></div>
+      <p class="hint" style="margin:10px 0 0">Trykk på en linje for å vise det som er skjult.</p>
+    </section>
+    <div id="regler">${REGLER.map(r => `<section class="card rule"><h3>Regel ${r.nr}</h3><div class="tema">${esc(r.tema)}</div>
+      ${LEDD.filter(x => x.nr === r.nr).map(x => `<div class="lrow"><span class="ref">${esc(kortRef(x))}</span><span class="lt">${esc(innhold(x))}</span></div>`).join('')}</section>`).join('')}</div>
+    <section class="card"><div class="actions" style="margin-top:0;justify-content:center">
+      <button class="btn" id="drill">Finn regelen</button><button class="btn ghost" id="cards">Flashcards</button></div></section>`;
+  const box = $('#regler');
+  $('#modus').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('#modus button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    box.classList.toggle('skjul-tekst', b.dataset.v === 'tekst');
+    box.classList.toggle('skjul-ref', b.dataset.v === 'ref');
+    $$('.lrow', box).forEach(r => r.classList.remove('vis'));
+  };
+  box.onclick = e => { const r = e.target.closest('.lrow'); if (r) r.classList.toggle('vis'); };
+  const pugg = Q.filter(q => q.t === 'pugg');
+  $('#back').onclick = renderHome;
+  $('#drill').onclick = () => startSession(pugg.filter(q => OBJ.includes(q.type)));
+  $('#cards').onclick = () => startSession(pugg.filter(q => q.type === 'tx'));
 }
 
 /* ───────── Prøveeksamen ───────── */
@@ -807,6 +859,8 @@ document.addEventListener('click', e => {
   document.body.appendChild(lb);
 });
 
+// En lagret eksamen som ikke finnes lenger (f.eks. etter en oppdatering) skal ikke låse appen
+if (store.exam && !EXAMS.find(e => e.id === store.exam.id)) { store.exam = null; persist(); }
 if (store.exam && store.exam.phase === 'answer') renderExamItem(); else renderHome();
 
 // Gjør appen installerbar og tilgjengelig uten nett (kun når den kjøres fra en nettside, f.eks. GitHub Pages)

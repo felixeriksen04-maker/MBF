@@ -12,6 +12,7 @@ const TOPICS = {
   ankring:  { name: 'Ankring',                         w: 'Tema 3 · 7–18/110' },
   fort:     { name: 'Fortøyning',                      w: 'Tema 4 · 6–12/110' },
   sjovei:   { name: 'Sjøveisreglene',                  w: 'Tema 5 · 11–13/110' },
+  pugg:     { name: 'Pugg: sjøveisreglene',            w: 'Regelnummer og bokstav' },
   iala:     { name: 'IALA-merkesystem',                w: 'Tema 6 · 3–5/110' },
   tidevann: { name: 'Tidevann',                        w: 'Tema 7 · 2–4/110' },
   sar:      { name: 'Søk og redning (SAR)',            w: 'Eldre eksamener 2019–2023' },

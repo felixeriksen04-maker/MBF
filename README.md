@@ -20,7 +20,7 @@ En nettside på GitHub Pages er **åpen for alle som har adressen**, også når 
    - Navn, f.eks. `mbf-eksamensovelse`.
    - Gratiskontoer kan bare bruke Pages fra **offentlige** repoer. Med GitHub Pro kan repoet være privat (studenter får Pro gratis via GitHub Education), men selve siden blir fortsatt åpen.
 2. Velg **uploading an existing file** (eller **Add file → Upload files**).
-3. Dra inn **alle filene** (marker alt med Ctrl+A): `index.html`, `questions.js`, `questions2.js`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `README.md`, de tre ikonene (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) og alle bildene (`.jpg`). Trykk **Commit changes**.
+3. Dra inn **alle filene** (marker alt med Ctrl+A): `index.html`, `questions.js`, `questions2.js`, `regler.js`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `README.md`, de tre ikonene (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) og alle bildene (`.jpg`). Trykk **Commit changes**.
    - Alle filene skal ligge direkte i repoet, uten undermapper. `index.html` skal stå i fillisten på forsiden av repoet.
 4. Gå til **Settings → Pages**. Under **Build and deployment** velger du **Source: Deploy from a branch**, **Branch: main** og mappen **/ (root)**. Trykk **Save**.
 5. Etter et par minutter vises adressen øverst på samme side, f.eks. `https://brukernavn.github.io/mbf-eksamensovelse/`.
@@ -34,7 +34,7 @@ Etter første besøk virker appen også uten nett.
 
 ## Endre eller legge til spørsmål
 
-Alle spørsmål ligger i `questions.js` (øvingsarket) og `questions2.js` (eksamensoppgaver, scenarier og prøveeksamener). Du kan redigere dem direkte på GitHub: åpne filen → blyanten → **Commit changes**. Siden oppdateres etter et minutt.
+Alle spørsmål ligger i `questions.js` (øvingsarket) og `questions2.js` (eksamensoppgaver, scenarier og prøveeksamener). Kategorien «Pugg: sjøveisreglene» lages automatisk fra regelteksten i `regler.js` – endrer du en regel der, oppdateres oversikten og alle puggeoppgavene. Du kan redigere dem direkte på GitHub: åpne filen → blyanten → **Commit changes**. Siden oppdateres etter et minutt.
 
 Eksempler på formatet:
 
@@ -46,7 +46,7 @@ mc('ankring', 'Hvor lang er en sjakkel?', ['27,5 m', '15 m', '30 m', '18,3 m'], 
 tx('fort', 'Hva er en rottesperre?', 'En skive på trossen som hindrer rotter i å komme om bord.', ['rotte', 'trosse|om bord']);
 ```
 
-Temaene står øverst i `questions.js` (`krefter`, `rorprop`, `grunt`, `pivot`, `vts`, `ankring`, `fort`, `sjovei`, `iala`, `tidevann`, `sar`, `los`, `vaer`).
+Temaene står øverst i `questions.js` (`krefter`, `rorprop`, `grunt`, `pivot`, `vts`, `ankring`, `fort`, `sjovei`, `pugg`, `iala`, `tidevann`, `sar`, `los`, `vaer`).
 
 Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks. `mbf-v2` → `mbf-v3`), så installerte apper henter de nye filene.
 
