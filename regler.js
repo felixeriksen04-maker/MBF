@@ -108,28 +108,39 @@ function forvekslinger(x) {
   return ut;
 }
 
-// 1) Tema → regelnummer
+// Kronologisk rekkefølge: hver oppgave får nr (regel) og pos (plass innenfor regelen),
+// så pugging kan gå 1 (a), 1 (b) … 21 (f). Svaralternativene vises også i regelrekkefølge.
+const rekkefølge = ref => {
+  const i = LEDD.findIndex(x => x.ref === ref);
+  return i >= 0 ? i : LEDD.findIndex(x => x.nr === Number(ref)) - 0.5;
+};
+const sortertMc = (q, riktig, andre, ex, x) => {
+  const refs = [riktig, ...andre].sort((a, b) => rekkefølge(a) - rekkefølge(b));
+  mc(PUGG, q, refs.map(R), refs.indexOf(riktig), ex, { ns: true, ...x });
+};
+
+// 1) Tema → regelnummer (først i hver regel)
 REGLER.forEach((r, i) => {
-  const andre = [1, 2, REGLER.length - 1].map(k => REGLER[(i + k) % REGLER.length].nr);
-  mc(PUGG, `Hvilken regel handler om: ${r.tema}?`, [R(r.nr), ...andre.map(R)], 0, `Regel ${r.nr} – ${r.tema}.`);
+  const andre = [1, 2, REGLER.length - 1].map(k => String(REGLER[(i + k) % REGLER.length].nr));
+  sortertMc(`Hvilken regel handler om: ${r.tema}?`, String(r.nr), andre, `Regel ${r.nr} – ${r.tema}.`, { nr: r.nr, pos: -1 });
 });
 
-// 2) Regelnummer → tema
+// 2) Regelnummer → tema (etter regel 6 og etter regel 21)
 [[1, 2, 3, 4, 5, 6], [13, 14, 15, 18, 20, 21]].forEach(nrs => {
   const rr = REGLER.filter(r => nrs.includes(r.nr));
   match(PUGG, `Hva handler reglene om? Sett riktig tema på regel ${nrs[0]}–${nrs[nrs.length - 1]}.`,
-    rr.map(r => [R(r.nr), r.tema]), rr.map(r => r.tema), '');
+    rr.map(r => [R(r.nr), r.tema]), rr.map(r => r.tema), '', { nr: nrs[nrs.length - 1], pos: 1000 });
 });
 
-// 3) Plasser bokstavene innenfor hver regel
-const bokstavMatch = (nr, filter, tittel) => {
+// 3) Plasser bokstavene innenfor hver regel (etter leddene). Linjene blandes, bokstavene står i rekkefølge.
+const bokstavMatch = (nr, filter, tittel, pos = 500) => {
   const alle = LEDD.filter(x => x.nr === nr && x.l);
   const valgt = alle.filter(filter);
-  match(PUGG, tittel, valgt.map(x => [x.kort || x.term || x.t, R(x.ref)]), alle.map(x => R(x.ref)), '');
+  match(PUGG, tittel, valgt.map(x => [x.kort || x.term || x.t, R(x.ref)]), alle.map(x => R(x.ref)), '', { nr, pos, ns: true, mix: true });
 };
 bokstavMatch(1, () => true, 'Regel 1 – anvendelse: sett riktig bokstav på hvert ledd.');
-bokstavMatch(3, x => 'abcdefg'.includes(x.l), 'Regel 3 – definisjoner (del 1): hvilken bokstav definerer hvert begrep?');
-bokstavMatch(3, x => 'hijklm'.includes(x.l), 'Regel 3 – definisjoner (del 2): hvilken bokstav definerer hvert begrep?');
+bokstavMatch(3, x => 'abcdefg'.includes(x.l), 'Regel 3 – definisjoner (del 1): hvilken bokstav definerer hvert begrep?', 6.5);
+bokstavMatch(3, x => 'hijklm'.includes(x.l), 'Regel 3 – definisjoner (del 2): hvilken bokstav definerer hvert begrep?', 12.5);
 bokstavMatch(6, () => true, 'Regel 6 (a) – sikker fart: sett riktig punkt (i–vi) på hver faktor.');
 bokstavMatch(13, () => true, 'Regel 13 – innhenting: sett riktig bokstav på hvert ledd.');
 bokstavMatch(14, () => true, 'Regel 14 – møtende kurser: sett riktig bokstav på hvert ledd.');
@@ -142,12 +153,12 @@ LEDD.forEach(x => {
   const q = x.nr === 6 && x.term ? `Hvilket punkt i regel 6 (a) handler om «${x.term.toLowerCase()}»?`
     : x.term ? `Hvilken bokstav i regel ${x.nr} definerer «${x.term}»?`
     : `Hvilken regel sier: «${x.t}»`;
-  mc(PUGG, q, [R(x.ref), ...forvekslinger(x).map(R)], 0, `${R(x.ref)}: ${innhold(x)}`);
+  sortertMc(q, x.ref, forvekslinger(x), `${R(x.ref)}: ${innhold(x)}`, { nr: x.nr, pos: x.i });
 });
 
 // 5) Flashcards: regel og bokstav → innhold
 LEDD.forEach(x => {
   const q = x.spm || (x.nr === 6 && x.term ? `Hvilken faktor står i regel ${x.ref}?`
     : x.term ? `Hva defineres i regel ${x.ref}?` : `Hva sier regel ${x.ref}?`);
-  tx(PUGG, q, innhold(x), []);
+  tx(PUGG, q, innhold(x), [], { nr: x.nr, pos: x.i });
 });
