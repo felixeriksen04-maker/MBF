@@ -5,6 +5,7 @@
 - Prøveeksamener i 2024/2025-format og i «tenk selv»-format, med poeng og retting
 - Scenariooppgaver, flervalg, plasseringsoppgaver, sant/usant og tekstoppgaver med fasit
 - Øving på egne akronymer (huskeregler): du får temaet, skriver akronymet og innholdet selv og sjekker mot fasiten
+- «Skriv regelen»: du ser bare regelnummeret, skriver tema og hovedpunktene i sjøveisregelen med egne ord og sjekker mot fasiten
 - Fremgang som lagres på enheten
 
 Appen er bare statiske filer (HTML, JavaScript og bilder), så den trenger ingen server eller installasjon.
@@ -54,6 +55,23 @@ Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks.
 ## Sjøveisvisa
 
 «Sjøveisvisa» går gjennom pensumreglene én for én, i rekkefølge. `sjoveisvisa.mp3` er en rolig syng-med-versjon (dempet piano, uten vokal) på melodien «Blinke, blinke, lille stjerne», og i appen kan teksten også leses opp med enhetens innebygde stemme. Teksten og tidskodene som får ordene til å lyse opp, ligger i `visa.js`. Begge lages av `verktoy/lag_visa.py` – endre teksten der og kjør `python3 verktoy/lag_visa.py` (krever numpy og ffmpeg). Sangen strømmes fra nettet og lagres ikke for bruk uten nett.
+
+## Skriv regelen (sjøveisreglene med egne ord)
+
+Øvingen bruker hovedpunktene som står på hver regel i `regler.js` – uten bokstaver:
+
+```js
+{ nr: 15, tema: 'Kryssende kurser',
+  kjerne: 'Har du det andre maskindrevne fartøyet på din styrbord side, er det du som viker …',
+  hovedpunkter: [
+    ['Vikeplikt', 'Når to maskindrevne fartøy krysser …'],
+    ['Ikke foran', 'Den som viker, skal om mulig unngå å gå forenom …'],
+  ],
+  merk: 'Huskeregel: Ser du det andre fartøyets røde sidelanterne, er det du som viker.',
+  ledd: [ … ] },
+```
+
+`kjerne` er regelen kort sagt, `hovedpunkter` er det du skal huske (stikkord og tekst), og `merk` er en valgfri huskeregel. Stikkordene brukes også som hint. Regeloversikten viser hovedpunktene eller detaljene med bokstaver (`ledd`).
 
 ## Akronymer
 

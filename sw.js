@@ -1,7 +1,7 @@
 // Service worker: gjør at appen kan installeres og brukes uten nett.
 // Øk VERSJON når du har endret filer, så mobilen henter de nye.
 // Alle filene ligger i samme mappe som index.html (ingen undermapper).
-const VERSJON = 'mbf-v11';
+const VERSJON = 'mbf-v12';
 const FILER = [
   './', 'index.html', 'questions.js', 'questions2.js', 'regler.js', 'visa.js', 'akronymer.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
