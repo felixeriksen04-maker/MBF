@@ -194,6 +194,11 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 .akr-lbl { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
 .akr-inp { font-size: 20px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .akr-inp::placeholder { font-size: 16px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.akr-rad-inp { display: flex; gap: 8px; }
+.akr-rad-inp .akr-inp { flex: 1; min-width: 0; }
+.akr-svar { font-weight: 600; font-size: 14px; margin-top: 6px; }
+.akr-svar:empty { display: none; }
+.akr-svar.ok { color: var(--ok); } .akr-svar.bad { color: var(--bad); }
 .akr-ord { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; font-size: 28px; font-weight: 800; letter-spacing: .06em; line-height: 1.25; margin: 6px 0 10px; }
 .akr-ord .akr-w { gap: 4px; }
 .akr-del { border-bottom: 3px solid var(--accent); padding: 0 1px; white-space: pre; }
@@ -945,18 +950,21 @@ function akrStart(liste) {
   renderAkr();
 }
 
-function renderAkr() {
+// igjen = true: samme akronym på nytt (Prøv igjen) med tomme felt og skjult fasit
+function renderAkr(igjen) {
   window.scrollTo(0, 0); setTimer(false); stoppVisa();
   const s = session, a = s.liste[s.i], maks = akrMaksHint(a);
   s.hint = 0; s.fase = 'svar';
+  if (!igjen) s.forsok = 1;
   app.innerHTML = `
     <section class="card">
       <div class="progress"><div class="bar"><i style="width:${Math.round(100 * s.i / s.liste.length)}%"></i></div><span>${s.i + 1} / ${s.liste.length}</span></div>
-      <div class="secname">Akronym · ${esc(a.gruppe)}</div>
+      <div class="secname">Akronym · ${esc(a.gruppe)}${s.forsok > 1 ? ` · Forsøk ${s.forsok}` : ''}</div>
       <p class="q akr-tema">${esc(a.tema)}</p>
       <div id="akrInn">
         <label class="akr-lbl" for="akrOrd">Akronym</label>
-        <input id="akrOrd" class="search akr-inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Skriv akronymet">
+        <div class="akr-rad-inp"><input id="akrOrd" class="search akr-inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Skriv akronymet"><button type="button" class="btn ghost" id="akrSjekkBtn">Sjekk</button></div>
+        <div class="akr-svar" id="akrSvar" aria-live="polite"></div>
         <label class="akr-lbl" for="akrTekst">Hva står bokstavene for?</label>
         <textarea id="akrTekst" placeholder="Én linje per punkt, i rekkefølge …"></textarea>
       </div>
@@ -970,6 +978,17 @@ function renderAkr() {
   const inp = $('#akrOrd'), ta = $('#akrTekst'), hb = $('#hintBtn');
   if (window.matchMedia('(pointer:fine)').matches) inp.focus();
   inp.onkeydown = e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); ta.focus(); } };
+  // Sjekk bare akronymet – uten å vise fasiten – så du kan prøve igjen
+  const svar = $('#akrSvar');
+  $('#akrSjekkBtn').onclick = () => {
+    const v = inp.value.trim();
+    if (!v) { svar.className = 'akr-svar'; svar.textContent = 'Skriv akronymet først.'; inp.focus(); return; }
+    const rett = akrNorm(v) === akrNorm(a.ord);
+    svar.className = 'akr-svar ' + (rett ? 'ok' : 'bad');
+    svar.textContent = rett ? '✓ Riktig akronym! Skriv hva bokstavene står for.' : `✗ «${v}» er ikke riktig – prøv igjen.`;
+    if (rett) ta.focus(); else inp.select();
+  };
+  inp.oninput = () => { svar.className = 'akr-svar'; svar.textContent = ''; };
   hb.onclick = () => {
     if (s.hint >= maks) return;
     s.hint++;
@@ -995,8 +1014,9 @@ function renderAkr() {
       <div class="grade"><button class="g0" data-g="0">Kunne ikke <span class="kbd">(1)</span></button>
         <button class="g1" data-g="1">Delvis <span class="kbd">(2)</span></button>
         <button class="g2" data-g="2">Kunne alt <span class="kbd">(3)</span></button></div>`;
-    $('#acts').innerHTML = '<button class="linkbtn" id="quit">Avslutt</button>';
+    $('#acts').innerHTML = '<button class="linkbtn" id="quit">Avslutt</button><button class="btn ghost" id="igjen">↻ Prøv igjen</button>';
     $('#quit').onclick = renderAkrSlutt;
+    $('#igjen').onclick = () => { s.forsok++; renderAkr(true); };
     $$('.grade button').forEach(b => b.onclick = () => s.vurder(+b.dataset.g));
     document.activeElement && document.activeElement.blur();
   };
@@ -1006,7 +1026,7 @@ function renderAkr() {
     const r = store.akr[a.id] || { n: 0 };
     r.n++; r.last = g; r.t = Date.now();
     store.akr[a.id] = r; persist();
-    s.res.push({ a, g });
+    s.res.push({ a, g, forsok: s.forsok });
     s.i++;
     if (s.i < s.liste.length) renderAkr(); else renderAkrSlutt();
   };
@@ -1014,7 +1034,7 @@ function renderAkr() {
   $('#quit').onclick = renderAkrSlutt;
 }
 
-const akrDetaljer = (a, g) => `<details><summary><span class="dot d${g}"></span><span>${esc(a.gruppe)}: ${esc(a.tema)} – ${esc(a.ord)}</span></summary>
+const akrDetaljer = (a, g, forsok) => `<details><summary><span class="dot d${g}"></span><span>${esc(a.gruppe)}: ${esc(a.tema)} – ${esc(a.ord)}${forsok > 1 ? ` <span class="tag">${forsok} forsøk</span>` : ''}</span></summary>
   <div class="akr-ord">${akrOrdHtml(a)}</div>${akrRaderHtml(a)}</details>`;
 
 function renderAkrSlutt() {
@@ -1031,7 +1051,7 @@ function renderAkrSlutt() {
         ${ikkeHelt.length ? `<button class="btn" id="again">${ikkeHelt.length === 1 ? 'Øv på det du ikke kunne helt' : `Øv på de ${ikkeHelt.length} du ikke kunne helt`}</button>` : ''}<button class="btn ghost" id="new">Til start</button>
       </div>
     </section>
-    ${ikkeHelt.length ? `<section class="card"><h2>Gå gjennom</h2><div class="review">${ikkeHelt.map(r => akrDetaljer(r.a, r.g)).join('')}</div></section>` : ''}`;
+    ${ikkeHelt.length ? `<section class="card"><h2>Gå gjennom</h2><div class="review">${ikkeHelt.map(r => akrDetaljer(r.a, r.g, r.forsok)).join('')}</div></section>` : ''}`;
   if (ikkeHelt.length) $('#again').onclick = () => akrStart(ikkeHelt.map(r => r.a));
   $('#new').onclick = renderHome;
 }
