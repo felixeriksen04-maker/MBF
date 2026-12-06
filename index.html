@@ -189,6 +189,33 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 .vlinje { padding: 6px 8px; margin: 0 -8px; border-radius: 8px; font-size: 17px; line-height: 1.5; cursor: pointer; }
 .vlinje.na { background: var(--accent-soft); }
 .vord.sunget { color: var(--accent); font-weight: 700; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); } .tag.mid { background: var(--mid-soft); color: var(--mid); } .tag.bad { background: var(--bad-soft); color: var(--bad); }
+.q.akr-tema { font-size: 21px; margin: 2px 0 6px; }
+.akr-lbl { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+.akr-inp { font-size: 20px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.akr-inp::placeholder { font-size: 16px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.akr-ord { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; font-size: 28px; font-weight: 800; letter-spacing: .06em; line-height: 1.25; margin: 6px 0 10px; }
+.akr-ord .akr-w { gap: 4px; }
+.akr-del { border-bottom: 3px solid var(--accent); padding: 0 1px; white-space: pre; }
+.akr-del.fyll { color: var(--muted); opacity: .55; border-bottom-color: transparent; }
+.akr-sjekk { font-weight: 600; font-size: 14.5px; margin-bottom: 8px; }
+.akr-sjekk.ok { color: var(--ok); } .akr-sjekk.bad { color: var(--bad); }
+.akr-rader { --lw: 44px; }
+.akr-rader.lang { --lw: 96px; }
+.akr-rader .lrow { grid-template-columns: var(--lw) 1fr; cursor: default; }
+.akr-du { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.lrow.fyll, .lrow.fyll .ref { color: var(--muted); font-weight: 600; }
+.lrow.fyll .lt { font-weight: 400; font-style: italic; }
+.akr-monster { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 700 22px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 8px 0 6px; }
+.akr-w { display: inline-flex; gap: 5px; }
+.akr-monster .fyll { color: var(--muted); opacity: .55; }
+.akr-start { margin: 8px 0 0; padding-left: 20px; }
+.akr-gruppe { margin: 24px 4px 10px; }
+.akr h3 { margin: 0; font-size: 17px; }
+.akr-oversikt .lrow, .akr-oversikt .akr-ord { cursor: pointer; }
+.skjul-tekst .lrow.fyll .lt { color: var(--muted); background: none; }
+.skjul-ref .lrow.fyll.vis .ref { color: var(--muted); }
+.skjul-ref .akr-ord:not(.vis) .akr-del { color: transparent; background: var(--surface-2); border-radius: 4px; }
 @media (max-width: 520px) {
   .q { font-size: 16.5px; }
   .topic .bar { width: 56px; }
@@ -214,6 +241,7 @@ table.sum td:last-child { text-align: right; font-variant-numeric: tabular-nums;
 <script src="questions2.js"></script>
 <script src="regler.js"></script>
 <script src="visa.js"></script>
+<script src="akronymer.js"></script>
 <script>
 // Bildene ligger i samme mappe som index.html
 const IMG = Object.fromEntries(["anker", "ex_bru", "ex_dreie", "ex_grunt", "ex_iala", "ex_kardinal", "ex_lanterne", "ex_maane", "ex_oodano", "ex_propell", "ex_trosser", "frihet", "kjerstad", "ooda", "pivot", "sjakkel", "squat", "trosser", "utstyr"].map(k => [k, k + '.jpg']));
@@ -246,7 +274,8 @@ function record(q, score) {
   store.p[q.id] = r; persist();
 }
 const fracToScore = f => f >= .999 ? 2 : f >= .5 ? 1 : 0;
-const settings = Object.assign({ type: 'mix', topics: Object.keys(TOPICS).filter(t => t !== 'pugg'), pool: 'all', count: 20, puggRekke: 'kron', puggRegler: [] }, store.s || {});
+store.akr = store.akr || {};
+const settings = Object.assign({ type: 'mix', topics: Object.keys(TOPICS).filter(t => t !== 'pugg'), pool: 'all', count: 20, puggRekke: 'kron', puggRegler: [], akrRekke: 'kron', akrGrupper: [] }, store.s || {});
 settings.topics = settings.topics.filter(t => TOPICS[t]);
 ['sar', 'los', 'vaer'].forEach(t => { if (!(store.s && store.s.seen2) && !settings.topics.includes(t)) settings.topics.push(t); });
 settings.seen2 = true;
@@ -421,6 +450,7 @@ function renderHome(behold) {
   const ex = store.exam;
   const valgtRegler = settings.puggRegler || [];
   const examInfo = e => { const its = flatExam(e); return `${its.length} oppgaver · ${fmt(its.reduce((a, it) => a + defPts(it.q), 0))} poeng`; };
+  const akrValgt = settings.akrGrupper || [], akrListe = akrUtvalg(), akrIkke = akrListe.filter(a => !akrKan(a));
 
   app.innerHTML = `
     <section class="card">
@@ -456,6 +486,21 @@ function renderHome(behold) {
         <button class="exam" id="puggKort"><b>Flashcards</b><span>Hva sier regel 13 (c)? Tenk gjennom svaret, vis fasit og vurder deg selv.</span><span class="meta">${puggUtvalg('kort').length} kort</span></button>
       </div>
     </section>
+
+    ${AKR.length ? `<section class="card">
+      <h2>Akronymer</h2>
+      <p class="hint" style="margin:-4px 0 12px">Dine egne huskeregler. Du ser bare temaet – skriv akronymet og hva bokstavene står for, og sjekk mot fasiten.</p>
+      <div class="field" style="margin-top:0"><label>Rekkefølge</label>
+        ${seg('akrRekke', [['kron', 'I rekkefølge'], ['tilfeldig', 'Tilfeldig']])}</div>
+      <div class="field"><label>Tema</label>
+        <div class="seg" id="akrGrupper"><button type="button" data-g="" aria-pressed="${!akrValgt.length}">Alle</button>${AKR_GRUPPER.map(g =>
+          `<button type="button" data-g="${esc(g)}" aria-pressed="${akrValgt.includes(g)}">${esc(g)}</button>`).join('')}</div></div>
+      <div class="exams" style="margin-top:16px">
+        <button class="exam" id="akrOv"><b>Øv på akronymene</b><span>Du får bare temaet. Skriv akronymet og hva det står for – be om hint hvis du står fast.</span><span class="meta">${antAkr(akrListe.length)} · du kan ${akrListe.length - akrIkke.length}</span></button>
+        ${akrIkke.length && akrIkke.length < akrListe.length ? `<button class="exam" id="akrSvake"><b>Bare dem du ikke kan ennå</b><span>Akronymene du ikke merket «Kunne alt» sist.</span><span class="meta">${antAkr(akrIkke.length)}</span></button>` : ''}
+        <button class="exam" id="akrOversikt"><b>Oversikt med fasit</b><span>Alle akronymene. Skjul innholdet eller akronymene og test deg selv.</span></button>
+      </div>
+    </section>` : ''}
 
     <section class="card">
       <h2>Øving</h2>
@@ -513,7 +558,18 @@ function renderHome(behold) {
     settings.puggRegler = nr === null ? [] : valgt.includes(nr) ? valgt.filter(x => x !== nr) : [...valgt, nr].sort((a, c) => a - c);
     saveSettings(); renderHome(true);
   };
-  $('#reset').onclick = () => { if (confirm('Slette all lagret fremgang?')) { store.p = {}; persist(); renderHome(); } };
+  if (AKR.length) {
+    $('#akrOv').onclick = () => akrStart(akrListe);
+    if ($('#akrSvake')) $('#akrSvake').onclick = () => akrStart(akrIkke);
+    $('#akrOversikt').onclick = renderAkrListe;
+    $('#akrGrupper').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const g = b.dataset.g;
+      settings.akrGrupper = !g ? [] : akrValgt.includes(g) ? akrValgt.filter(x => x !== g) : AKR_GRUPPER.filter(x => x === g || akrValgt.includes(x));
+      saveSettings(); renderHome(true);
+    };
+  }
+  $('#reset').onclick = () => { if (confirm('Slette all lagret fremgang?')) { store.p = {}; store.akr = {}; persist(); renderHome(); } };
   $$('.exam[data-e]', app).forEach(b => b.onclick = () => {
     if (store.exam && !confirm('Du har en påbegynt prøveeksamen. Starte på nytt og forkaste den?')) return;
     startExam(b.dataset.e);
@@ -812,6 +868,207 @@ function puggStart(kind) {
   session = { mode: 'practice', qs, i: 0, results: [] };
   renderQuestion();
 }
+
+/* ───────── Akronymer: egne huskeregler (akronymer.js) ───────── */
+const AKR = typeof AKRONYMER !== 'undefined' ? AKRONYMER : [];
+const AKR_GRUPPER = [...new Set(AKR.map(a => a.gruppe))];
+const akrNorm = s => String(s || '').toUpperCase().replace(/Ö/g, 'Ø').replace(/Ä/g, 'Æ').replace(/[^\p{L}]/gu, '');
+const akrKan = a => (store.akr[a.id] || {}).last === 2;
+const akrPunkter = a => a.deler.filter(d => d[1]);
+const antAkr = n => `${n} akronym${n === 1 ? '' : 'er'}`;
+function akrUtvalg() {
+  const valgt = (settings.akrGrupper || []).filter(g => AKR_GRUPPER.includes(g));
+  return AKR.filter(a => !valgt.length || valgt.includes(a.gruppe));
+}
+
+// Akronymet med én understreket blokk per punkt; fyllbokstaver er dempet. Hvert ord holdes samlet på én linje.
+function akrOrdHtml(a) {
+  const ord = a.ord, ordene = [[]];
+  let pos = 0;
+  a.deler.forEach(([lab, bet]) => {
+    if (ord[pos] === ' ') { ordene.push([]); pos++; }
+    let t = '';
+    for (const ch of lab) {
+      if (ch === ' ') { t += ' '; if (ord[pos] === ' ') pos++; continue; }
+      t += ord[pos] || ch.toUpperCase(); pos++;
+    }
+    ordene[ordene.length - 1].push(`<span class="akr-del${bet ? '' : ' fyll'}">${esc(t)}</span>`);
+  });
+  return ordene.map(w => `<span class="akr-w">${w.join('')}</span>`).join('');
+}
+
+// Fasitlinjene. du = det du skrev, fordelt på punktene (eller null)
+function akrRaderHtml(a, du) {
+  const lang = a.deler.some(([l]) => l.length > 3);
+  return `<div class="akr-rader${lang ? ' lang' : ''}">${a.deler.map(([l, b], k) => b
+    ? `<div class="lrow"><span class="ref">${esc(l)}</span><span class="lt">${esc(b)}${du ? `<span class="akr-du">Du: ${du[k] ? esc(du[k]) : '–'}</span>` : ''}</span></div>`
+    : `<div class="lrow fyll"><span class="ref">${esc(l)}</span><span class="lt">fyllbokstav</span></div>`).join('')}</div>`;
+}
+
+// Fordeler linjene du skrev på punktene: «B – …» havner hos B, linjer uten bokstav tas i rekkefølge
+function akrJuster(a, tekst) {
+  const ut = a.deler.map(() => null), ekstra = [];
+  let p = 0;
+  for (const linje of tekst.split('\n').map(l => l.trim()).filter(Boolean)) {
+    const m = /^([\p{L}]{1,3})(?:\s*[-–—:.)]|$)/u.exec(linje);
+    let mal = -1;
+    if (m) for (let k = p; k < a.deler.length; k++) if (akrNorm(a.deler[k][0]) === akrNorm(m[1])) { mal = k; break; }
+    if (mal < 0) { while (p < a.deler.length && !a.deler[p][1]) p++; mal = p < a.deler.length ? p : -1; }
+    if (mal < 0) { ekstra.push(linje); continue; }
+    ut[mal] = linje; p = mal + 1;
+  }
+  return { ut, ekstra };
+}
+
+const akrMaksHint = a => akrPunkter(a).every(([l]) => akrNorm(l).length > 3) ? 3 : 4;
+function akrHintHtml(a, n) {
+  const maks = akrMaksHint(a);
+  const fyll = [];
+  a.deler.forEach(([l, b]) => { for (let k = 0; k < akrNorm(l).length; k++) fyll.push(!b); });
+  let li = 0;
+  const monster = a.ord.split(' ').map(w => `<span class="akr-w">${[...w].map((c, k) => {
+    const f = fyll[li++], synlig = n >= 3 || (n >= 2 && k === 0);
+    return `<span class="${synlig && f ? 'fyll' : ''}">${synlig ? esc(c) : '_'}</span>`;
+  }).join('')}</span>`).join('');
+  const punkter = akrPunkter(a), nFyll = a.deler.length - punkter.length, nOrd = a.ord.split(' ').length;
+  const info = [`${akrNorm(a.ord).length} bokstaver${nOrd > 1 ? ` i ${nOrd} ord` : ''}`, `${punkter.length} punkter`];
+  if (nFyll) info.push(`${nFyll} av bokstavene er fyllbokstaver som ikke står for noe`);
+  if (a.deler.some(([l]) => akrNorm(l).length > 1)) info.push('noen punkter har mer enn én bokstav');
+  const start = n >= 4 ? `<ul class="akr-start">${punkter.map(([l, b]) => `<li><b>${esc(l)}</b> – ${esc(b.split(/[\s,–(:]/)[0].slice(0, 3))}…</li>`).join('')}</ul>` : '';
+  const navn = ['', 'Lengden', n === 2 && nOrd > 1 ? 'Første bokstav i hvert ord' : 'Første bokstav', 'Hele akronymet', 'Starten på hvert punkt'][n];
+  return `<div class="feedback neutral"><strong>Hint ${n} av ${maks}: ${navn}</strong><div class="akr-monster">${monster}</div><div class="hint">${esc(a.hint || info.join(' · '))}</div>${start}</div>`;
+}
+
+function akrStart(liste) {
+  if (!liste.length) return;
+  session = { mode: 'akr', liste: settings.akrRekke === 'tilfeldig' ? shuffle(liste) : liste.slice(), i: 0, res: [] };
+  renderAkr();
+}
+
+function renderAkr() {
+  window.scrollTo(0, 0); setTimer(false); stoppVisa();
+  const s = session, a = s.liste[s.i], maks = akrMaksHint(a);
+  s.hint = 0; s.fase = 'svar';
+  app.innerHTML = `
+    <section class="card">
+      <div class="progress"><div class="bar"><i style="width:${Math.round(100 * s.i / s.liste.length)}%"></i></div><span>${s.i + 1} / ${s.liste.length}</span></div>
+      <div class="secname">Akronym · ${esc(a.gruppe)}</div>
+      <p class="q akr-tema">${esc(a.tema)}</p>
+      <div id="akrInn">
+        <label class="akr-lbl" for="akrOrd">Akronym</label>
+        <input id="akrOrd" class="search akr-inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Skriv akronymet">
+        <label class="akr-lbl" for="akrTekst">Hva står bokstavene for?</label>
+        <textarea id="akrTekst" placeholder="Én linje per punkt, i rekkefølge …"></textarea>
+      </div>
+      <div id="akrHint"></div>
+      <div id="akrFasit"></div>
+      <div class="actions" id="acts">
+        <button class="linkbtn" id="quit">Avslutt</button>
+        <span style="display:flex;gap:10px;align-items:center"><button class="btn ghost" id="hintBtn">Hint</button><button class="btn" id="visFasit">Vis fasit</button></span>
+      </div>
+    </section>`;
+  const inp = $('#akrOrd'), ta = $('#akrTekst'), hb = $('#hintBtn');
+  if (window.matchMedia('(pointer:fine)').matches) inp.focus();
+  inp.onkeydown = e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); ta.focus(); } };
+  hb.onclick = () => {
+    if (s.hint >= maks) return;
+    s.hint++;
+    $('#akrHint').innerHTML = akrHintHtml(a, s.hint);
+    hb.textContent = s.hint >= maks ? 'Ingen flere hint' : 'Mer hint';
+    hb.disabled = s.hint >= maks;
+  };
+  s.vis = () => {
+    if (s.fase !== 'svar') return;
+    s.fase = 'vurder';
+    const skrevet = inp.value.trim(), tekst = ta.value.trim();
+    const { ut, ekstra } = akrJuster(a, tekst);
+    const sjekk = !skrevet ? '<div class="akr-sjekk">Du skrev ikke noe akronym.</div>'
+      : akrNorm(skrevet) === akrNorm(a.ord) ? '<div class="akr-sjekk ok">✓ Riktig akronym</div>'
+      : `<div class="akr-sjekk bad">✗ Du skrev «${esc(skrevet)}»</div>`;
+    $('#akrInn').remove();
+    $('#akrHint').innerHTML = '';
+    $('#akrFasit').innerHTML = `<div class="feedback key"><strong>Fasit</strong>
+        <div class="akr-ord">${akrOrdHtml(a)}</div>${sjekk}${akrRaderHtml(a, tekst ? ut : null)}
+        ${ekstra.length ? `<div class="hint" style="margin-top:8px">Du skrev også: ${esc(ekstra.join(' · '))}</div>` : ''}
+        ${a.merk ? `<div class="hint" style="margin-top:8px">${esc(a.merk)}</div>` : ''}</div>
+      <p class="hint" style="margin:16px 0 0">Hvor godt kunne du det?${s.hint ? ` Du brukte ${s.hint} hint.` : ''}</p>
+      <div class="grade"><button class="g0" data-g="0">Kunne ikke <span class="kbd">(1)</span></button>
+        <button class="g1" data-g="1">Delvis <span class="kbd">(2)</span></button>
+        <button class="g2" data-g="2">Kunne alt <span class="kbd">(3)</span></button></div>`;
+    $('#acts').innerHTML = '<button class="linkbtn" id="quit">Avslutt</button>';
+    $('#quit').onclick = renderAkrSlutt;
+    $$('.grade button').forEach(b => b.onclick = () => s.vurder(+b.dataset.g));
+    document.activeElement && document.activeElement.blur();
+  };
+  s.vurder = g => {
+    if (s.fase !== 'vurder') return;
+    s.fase = 'ferdig';
+    const r = store.akr[a.id] || { n: 0 };
+    r.n++; r.last = g; r.t = Date.now();
+    store.akr[a.id] = r; persist();
+    s.res.push({ a, g });
+    s.i++;
+    if (s.i < s.liste.length) renderAkr(); else renderAkrSlutt();
+  };
+  $('#visFasit').onclick = s.vis;
+  $('#quit').onclick = renderAkrSlutt;
+}
+
+const akrDetaljer = (a, g) => `<details><summary><span class="dot d${g}"></span><span>${esc(a.gruppe)}: ${esc(a.tema)} – ${esc(a.ord)}</span></summary>
+  <div class="akr-ord">${akrOrdHtml(a)}</div>${akrRaderHtml(a)}</details>`;
+
+function renderAkrSlutt() {
+  window.scrollTo(0, 0);
+  const res = session && session.mode === 'akr' ? session.res : [];
+  session = null;
+  if (!res.length) { renderHome(); return; }
+  const n = g => res.filter(r => r.g === g).length;
+  const ikkeHelt = res.filter(r => r.g < 2);
+  app.innerHTML = `
+    <section class="card">
+      <div class="score"><b>${n(2)} av ${res.length}</b><div class="hint">kunne du helt · ${n(1)} delvis · ${n(0)} kunne du ikke</div></div>
+      <div class="actions" style="justify-content:center">
+        ${ikkeHelt.length ? `<button class="btn" id="again">${ikkeHelt.length === 1 ? 'Øv på det du ikke kunne helt' : `Øv på de ${ikkeHelt.length} du ikke kunne helt`}</button>` : ''}<button class="btn ghost" id="new">Til start</button>
+      </div>
+    </section>
+    ${ikkeHelt.length ? `<section class="card"><h2>Gå gjennom</h2><div class="review">${ikkeHelt.map(r => akrDetaljer(r.a, r.g)).join('')}</div></section>` : ''}`;
+  if (ikkeHelt.length) $('#again').onclick = () => akrStart(ikkeHelt.map(r => r.a));
+  $('#new').onclick = renderHome;
+}
+
+function renderAkrListe() {
+  window.scrollTo(0, 0); setTimer(false); session = null; stoppVisa();
+  const status = a => { const r = store.akr[a.id]; return r ? `<span class="tag ${['bad', 'mid', 'ok'][r.last]}">${['Kunne ikke', 'Delvis', 'Kan'][r.last]}</span>` : ''; };
+  app.innerHTML = `
+    <section class="card">
+      <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Akronymer</h2><button class="btn ghost" id="back">Til start</button></div>
+      <p class="hint" style="margin:0 0 12px">Dine egne huskeregler med fasit. Dempede bokstaver er fyllbokstaver.</p>
+      <div class="seg" id="modus"><button data-v="vis" aria-pressed="true">Vis alt</button><button data-v="tekst" aria-pressed="false">Skjul innholdet</button><button data-v="ref" aria-pressed="false">Skjul akronymene</button></div>
+      <p class="hint" style="margin:10px 0 0">Trykk på en linje eller et akronym for å vise det som er skjult.</p>
+    </section>
+    <div id="akrListe" class="akr-oversikt">${AKR.map((a, i) => `${i === 0 || AKR[i - 1].gruppe !== a.gruppe ? `<h2 class="akr-gruppe">${esc(a.gruppe)}</h2>` : ''}
+      <section class="card akr"><div class="row"><h3>${esc(a.tema)}</h3>${status(a)}</div>
+        <div class="akr-ord">${akrOrdHtml(a)}</div>${akrRaderHtml(a)}${a.merk ? `<p class="hint" style="margin:8px 0 0">${esc(a.merk)}</p>` : ''}</section>`).join('')}</div>
+    <section class="card" style="margin-top:14px"><div class="actions" style="margin-top:0;justify-content:center"><button class="btn" id="ov">Øv på akronymene</button></div></section>`;
+  const box = $('#akrListe');
+  $('#modus').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('#modus button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    box.classList.toggle('skjul-tekst', b.dataset.v === 'tekst');
+    box.classList.toggle('skjul-ref', b.dataset.v === 'ref');
+    $$('.lrow, .akr-ord', box).forEach(r => r.classList.remove('vis'));
+  };
+  box.onclick = e => { const r = e.target.closest('.lrow, .akr-ord'); if (r) r.classList.toggle('vis'); };
+  $('#back').onclick = renderHome;
+  $('#ov').onclick = () => akrStart(akrUtvalg());
+}
+
+document.addEventListener('keydown', e => {
+  if (!session || session.mode !== 'akr') return;
+  const s = session, iTekst = /^(TEXTAREA|INPUT)$/.test(e.target.tagName);
+  if (s.fase === 'svar' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); s.vis(); }
+  else if (s.fase === 'vurder' && !iTekst && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); s.vurder(+e.key - 1); }
+});
 
 /* ───────── Prøveeksamen ───────── */
 function flatExam(e) {

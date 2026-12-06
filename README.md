@@ -4,6 +4,7 @@
 
 - Prøveeksamener i 2024/2025-format og i «tenk selv»-format, med poeng og retting
 - Scenariooppgaver, flervalg, plasseringsoppgaver, sant/usant og tekstoppgaver med fasit
+- Øving på egne akronymer (huskeregler): du får temaet, skriver akronymet og innholdet selv og sjekker mot fasiten
 - Fremgang som lagres på enheten
 
 Appen er bare statiske filer (HTML, JavaScript og bilder), så den trenger ingen server eller installasjon.
@@ -20,7 +21,7 @@ En nettside på GitHub Pages er **åpen for alle som har adressen**, også når 
    - Navn, f.eks. `mbf-eksamensovelse`.
    - Gratiskontoer kan bare bruke Pages fra **offentlige** repoer. Med GitHub Pro kan repoet være privat (studenter får Pro gratis via GitHub Education), men selve siden blir fortsatt åpen.
 2. Velg **uploading an existing file** (eller **Add file → Upload files**).
-3. Dra inn **alle filene** (marker alt med Ctrl+A): `index.html`, `questions.js`, `questions2.js`, `regler.js`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `README.md`, de tre ikonene (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) og alle bildene (`.jpg`). Trykk **Commit changes**.
+3. Dra inn **alle filene** (marker alt med Ctrl+A): `index.html`, `questions.js`, `questions2.js`, `regler.js`, `visa.js`, `akronymer.js`, `sjoveisvisa.mp3`, `manifest.webmanifest`, `sw.js`, `robots.txt`, `README.md`, de tre ikonene (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) og alle bildene (`.jpg`). Trykk **Commit changes**.
    - Alle filene skal ligge direkte i repoet, uten undermapper. `index.html` skal stå i fillisten på forsiden av repoet.
 4. Gå til **Settings → Pages**. Under **Build and deployment** velger du **Source: Deploy from a branch**, **Branch: main** og mappen **/ (root)**. Trykk **Save**.
 5. Etter et par minutter vises adressen øverst på samme side, f.eks. `https://brukernavn.github.io/mbf-eksamensovelse/`.
@@ -53,6 +54,18 @@ Når du har endret filer, bør du også øke versjonen øverst i `sw.js` (f.eks.
 ## Sjøveisvisa
 
 «Sjøveisvisa» går gjennom pensumreglene én for én, i rekkefølge. `sjoveisvisa.mp3` er en rolig syng-med-versjon (dempet piano, uten vokal) på melodien «Blinke, blinke, lille stjerne», og i appen kan teksten også leses opp med enhetens innebygde stemme. Teksten og tidskodene som får ordene til å lyse opp, ligger i `visa.js`. Begge lages av `verktoy/lag_visa.py` – endre teksten der og kjør `python3 verktoy/lag_visa.py` (krever numpy og ffmpeg). Sangen strømmes fra nettet og lagres ikke for bruk uten nett.
+
+## Akronymer
+
+Akronymene ligger i `akronymer.js`. Hvert akronym har et tema (det eneste du ser når du øver), selve akronymet og en liste med bokstav og betydning:
+
+```js
+{ id: 'slev', gruppe: 'Slep', tema: 'Slepelinen', ord: 'SLEV', deler: [
+  ['S', 'Styrke'], ['L', 'Lengde'], ['E', 'Elastisitet'], ['V', 'Vekt'],
+] },
+```
+
+En bokstav med tom betydning (`['e', '']`) er en fyllbokstav som bare gjør ordet lettere å huske. Et punkt kan ha flere bokstaver (`['Vø', 'Vind, sjø og strøm']`). Bokstavene satt sammen skal gi `ord`. `id` er nøkkelen fremgangen lagres under, så den bør ikke endres.
 
 ## Bruk uten å publisere
 
